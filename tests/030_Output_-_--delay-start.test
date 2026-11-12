@@ -1,0 +1,27 @@
+#!/bin/sh
+#
+# Check that --delay-start behaves as described in the manual.
+#
+# Copyright 2026 Andrew Wood
+# License GPLv3+: GNU GPL version 3 or later; see `docs/COPYING'.
+
+error="not set - call this from 'make check'"
+true "${sourcePath:?$error}"
+true "${workDir:?$error}"
+test -n "${sourcePath}" && . "${sourcePath}/tests/test-functions.sh"
+
+exitStatus=0
+
+# There should be no output if the input ends before the delay has elapsed.
+startSubTest
+sleep 0.1 | runTestSubject -D 10 -Xf -i 0.1 2>"${workDir}/stderr" \
+|| reportFailure 'unexpected non-zero exit status'
+test -s "${workDir}/stderr" && reportFailure 'unexpected progress output'
+
+# There should be output if the input lasts until after the delay.
+startSubTest
+sleep 2 | runTestSubject -D 0.2 -Xf -i 0.1 2>"${workDir}/stderr" \
+|| reportFailure 'unexpected non-zero exit status'
+grep -Fqa '<=>' "${workDir}/stderr" || reportFailure 'the expected progress display was not shown'
+
+exit ${exitStatus}

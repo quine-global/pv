@@ -96,6 +96,8 @@ tests/029_Output_-_--wait.test \
 tests/030_Output_-_--delay-start.test \
 tests/031_Output_-_--size.test \
 tests/032_Output_-_--size_from_directory.test \
+tests/033_Output_-_--line-mode.test \
+tests/034_Output_-_--null.test \
 tests/495_Detect_memory_leak.test \
 tests/496_Detect_file_descriptor_leak.test \
 tests/497_Detect_buffer_overflow.test \
@@ -131,6 +133,8 @@ tests/529_Memory_safety_-_Output_-_--wait.test \
 tests/530_Memory_safety_-_Output_-_--delay-start.test \
 tests/531_Memory_safety_-_Output_-_--size.test \
 tests/532_Memory_safety_-_Output_-_--size_from_directory.test \
+tests/533_Memory_safety_-_Output_-_--line-mode.test \
+tests/534_Memory_safety_-_Output_-_--null.test \
 tests/General_-_--size_argument_handling.test \
 tests/Memory_safety_-_Basic.test \
 tests/Memory_safety_-_Process_title.test \
@@ -140,7 +144,6 @@ tests/Memory_safety_-_Watchfd.test \
 tests/Modifiers_-_--direct-io.test \
 tests/Modifiers_-_--force.test \
 tests/Modifiers_-_--interval.test \
-tests/Modifiers_-_--line-mode.test \
 tests/Modifiers_-_--sync.test \
 tests/Monitor_-_Basic.test \
 tests/Sparse_-_Basic.test \

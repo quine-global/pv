@@ -1,0 +1,22 @@
+#!/bin/sh
+#
+# Check that --interval behaves as described in the manual.
+#
+# Copyright 2026 Andrew Wood
+# License GPLv3+: GNU GPL version 3 or later; see `docs/COPYING'.
+
+error="not set - call this from 'make check'"
+true "${sourcePath:?$error}"
+true "${workDir:?$error}"
+test -n "${sourcePath}" && . "${sourcePath}/tests/test-functions.sh"
+
+exitStatus=0
+
+sleep 1.5 | runTestSubject -f -i 0.1 >/dev/null 2>"${workDir}/stderr" \
+|| reportFailure 'unexpected non-zero exit status'
+tr '\r' '\n' < "${workDir}/stderr" > "${workDir}/testOutput"
+# There should be more than 3 lines of output.
+lineCount="$(grep -c . < "${workDir}/testOutput")"
+test "${lineCount}" -gt 3 || reportFailure 'fewer than 4 lines of output'
+
+exit ${exitStatus}

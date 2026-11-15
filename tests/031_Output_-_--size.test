@@ -77,4 +77,21 @@ startSubTest; checkSizeFromFile 100 100
 startSubTest; checkSizeFromFile 200 50
 startSubTest; checkSizeFromFile 50 200
 
+# Pass size argument $1 and check that the last reported number is $2.
+checkSizeArgument () {
+	rm -f "${workDir}/testOutput"
+	runTestSubject -XfnbSs "$1" /dev/zero 2>"${workDir}/stderr" \
+	|| { reportFailure 'unexpected non-zero exit status'; return 1; }
+	sed -n '$p' < "${workDir}/stderr" > "${workDir}/testOutput"
+	reportedCount=$(tr -dc '0-9' < "${workDir}/testOutput")
+	test "${reportedCount}" = "$2" \
+	|| reportFailure "passed size argument $1, expected count of $2, but got ${reportedCount}"
+}
+
+# Check the parsing of suffixes.
+startSubTest; checkSizeArgument 10000 10000
+startSubTest; checkSizeArgument 1k 1024
+startSubTest; checkSizeArgument 1M 1048576
+startSubTest; checkSizeArgument 8G 8589934592
+
 exit ${exitStatus}

@@ -135,7 +135,6 @@ tests/531_Memory_safety_-_Output_-_--size.test \
 tests/532_Memory_safety_-_Output_-_--size_from_directory.test \
 tests/533_Memory_safety_-_Output_-_--line-mode.test \
 tests/534_Memory_safety_-_Output_-_--null.test \
-tests/General_-_--size_argument_handling.test \
 tests/Memory_safety_-_Basic.test \
 tests/Memory_safety_-_Process_title.test \
 tests/Memory_safety_-_Remote_control_receiver.test \

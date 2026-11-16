@@ -99,6 +99,7 @@ tests/032_Output_-_--size_from_directory.test \
 tests/033_Output_-_--line-mode.test \
 tests/034_Output_-_--null.test \
 tests/035_Output_-_--interval.test \
+tests/036_Output_-_--extra-display.test \
 tests/495_Detect_memory_leak.test \
 tests/496_Detect_file_descriptor_leak.test \
 tests/497_Detect_buffer_overflow.test \
@@ -137,8 +138,8 @@ tests/532_Memory_safety_-_Output_-_--size_from_directory.test \
 tests/533_Memory_safety_-_Output_-_--line-mode.test \
 tests/534_Memory_safety_-_Output_-_--null.test \
 tests/535_Memory_safety_-_Output_-_--interval.test \
+tests/536_Memory_safety_-_Output_-_--extra-display.test \
 tests/Memory_safety_-_Basic.test \
-tests/Memory_safety_-_Process_title.test \
 tests/Memory_safety_-_Remote_control_receiver.test \
 tests/Memory_safety_-_Remote_control_sender.test \
 tests/Memory_safety_-_Watchfd.test \

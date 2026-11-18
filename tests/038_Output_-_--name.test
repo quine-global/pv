@@ -1,0 +1,37 @@
+#!/bin/sh
+#
+# Check that --name behaves as described in the manual.
+#
+# Copyright 2026 Andrew Wood
+# License GPLv3+: GNU GPL version 3 or later; see `docs/COPYING'.
+
+error="not set - call this from 'make check'"
+true "${sourcePath:?$error}"
+true "${workDir:?$error}"
+test -n "${sourcePath}" && . "${sourcePath}/tests/test-functions.sh"
+
+exitStatus=0
+
+testLengths='1 2 5 9 10 20 50 100 200 500 900 1200 2000'
+subTestCount="$(printf '%s\n' "${testLengths}" | wc -w)"
+
+for nameLength in ${testLengths}; do
+	inputName="$(printf "%$((nameLength-1))sB\n" '' | tr ' ' 'A')"
+	# The name is expected to be truncated to a max length of 500.
+	expectedLength=${nameLength}
+	test ${expectedLength} -gt 500 && expectedLength=500
+	rm -f "${workDir}/testOutput"
+	startSubTest
+	runTestSubject -fbN "${inputName}" /dev/null 2>"${workDir}/stderr" \
+	|| reportFailure 'unexpected non-zero exit status'
+	tr '\r' '\n' < "${workDir}/stderr" | grep . | cut -d : -f 1 > "${workDir}/testOutput"
+	displayedLength="$(tr -d ' \n' < "${workDir}/testOutput" | wc -c)"
+	test "${displayedLength}" -eq "${expectedLength}" \
+	|| reportFailure "displayed length was ${displayedLength} for input length of ${nameLength}, expected ${expectedLength}"
+	if test "${expectedLength}" -eq "${nameLength}"; then
+		test "${inputName}" = "$(tr -d ' ' < "${workDir}/testOutput")" \
+		|| reportFailure 'displayed name does not match input name'
+	fi
+done
+
+exit ${exitStatus}

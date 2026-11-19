@@ -102,6 +102,7 @@ tests/035_Output_-_--interval.test \
 tests/036_Output_-_--extra-display.test \
 tests/037_Output_-_--stats.test \
 tests/038_Output_-_--name.test \
+tests/039_Output_-_--cursor.test \
 tests/495_Detect_memory_leak.test \
 tests/496_Detect_file_descriptor_leak.test \
 tests/497_Detect_buffer_overflow.test \

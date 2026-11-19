@@ -89,6 +89,11 @@ skipTestUnlessTmuxCanResize () {
 # has been started inside the terminal; its stdout is sent to the tmux
 # control socket, so it can control the tmux session.
 #
+# The contents of the pane are captured to the file paneCapture under
+# $workDir if the capture command is available; the file will also contain
+# output of the other tmux commands, so callers should ignore everything
+# before the "START" line.
+#
 runInTerminal () {
 	terminalWidth="$1"
 	secondsToWait="$2"
@@ -145,12 +150,14 @@ runInTerminal () {
 		sleep 0.1
 		waitCount=$((1+waitCount))
 	done
+	# Capture the contents of the pane.
+	printf '%s\n' "capture-pane -p"
 	# Terminate the tmux server.
 	printf '%s\n' "kill-server"
 	# Wait a short time to allow for a clean exit.
 	sleep 0.2
 	} \
-	| tmux -C -S "${tmuxTestSocket}" >/dev/null
+	| tmux -C -S "${tmuxTestSocket}" >"${workDir}/paneCapture"
 
 	rm -f "${tmuxTestSocket}"
 	tmuxTestSocket=''

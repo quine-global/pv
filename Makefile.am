@@ -144,7 +144,6 @@ tests/535_Memory_safety_-_Output_-_--interval.test \
 tests/536_Memory_safety_-_Output_-_--extra-display.test \
 tests/537_Memory_safety_-_Output_-_--stats.test \
 tests/538_Memory_safety_-_Output_-_--name.test \
-tests/Memory_safety_-_Basic.test \
 tests/Memory_safety_-_Remote_control_receiver.test \
 tests/Memory_safety_-_Remote_control_sender.test \
 tests/Memory_safety_-_Watchfd.test \

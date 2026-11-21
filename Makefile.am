@@ -103,6 +103,7 @@ tests/036_Output_-_--extra-display.test \
 tests/037_Output_-_--stats.test \
 tests/038_Output_-_--name.test \
 tests/039_Output_-_--cursor.test \
+tests/040_Transfer_-_--output.test \
 tests/495_Detect_memory_leak.test \
 tests/496_Detect_file_descriptor_leak.test \
 tests/497_Detect_buffer_overflow.test \
@@ -144,6 +145,7 @@ tests/535_Memory_safety_-_Output_-_--interval.test \
 tests/536_Memory_safety_-_Output_-_--extra-display.test \
 tests/537_Memory_safety_-_Output_-_--stats.test \
 tests/538_Memory_safety_-_Output_-_--name.test \
+tests/540_Memory_safety_-_Transfer_-_--output.test \
 tests/Memory_safety_-_Remote_control_receiver.test \
 tests/Memory_safety_-_Remote_control_sender.test \
 tests/Memory_safety_-_Watchfd.test \

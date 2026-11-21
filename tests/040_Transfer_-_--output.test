@@ -1,0 +1,51 @@
+#!/bin/sh
+#
+# Check that --output behaves as described in the manual.
+#
+# Copyright 2026 Andrew Wood
+# License GPLv3+: GNU GPL version 3 or later; see `docs/COPYING'.
+
+error="not set - call this from 'make check'"
+true "${sourcePath:?$error}"
+true "${workDir:?$error}"
+test -n "${sourcePath}" && . "${sourcePath}/tests/test-functions.sh"
+
+exitStatus=0
+
+# Check that -o transfers data to a file instead of to stdout.
+startSubTest
+seq 1 10 > "${workDir}/expectedOutput"
+runTestSubject -q -o "${workDir}/testOutput" < "${workDir}/expectedOutput" > "${workDir}/stdout" \
+|| reportFailure 'unexpected non-zero exit status'
+cmp -s "${workDir}/expectedOutput" "${workDir}/testOutput" \
+|| reportFailure "data was not transferred to the specified file"
+mv -f "${workDir}/stdout" "${workDir}/testOutput"
+test -s "${workDir}/testOutput" \
+&& reportFailure "data was unexpectedly transferred to standard output"
+
+# Check that -o truncates an existing file.
+startSubTest
+rm -f "${workDir}/testOutput"
+true > "${workDir}/expectedOutput"
+seq 1 10 > "${workDir}/outputFile"
+runTestSubject -q -o "${workDir}/outputFile" /dev/null > "${workDir}/stdout" \
+|| reportFailure 'unexpected non-zero exit status'
+mv -f "${workDir}/outputFile" "${workDir}/testOutput"
+test -s "${workDir}/expectedOutput" \
+&& reportFailure "the output file was not truncated as expected"
+mv -f "${workDir}/stdout" "${workDir}/testOutput"
+test -s "${workDir}/expectedOutput" \
+&& reportFailure "data was unexpectedly transferred to standard output"
+
+# Check that nothing is transferred if the file specified by -o is not
+# usable.
+startSubTest
+rm -f "${workDir}/testOutput" "${workDir}/expectedOutput"
+seq 1 10 > "${workDir}/input"
+runTestSubject -q -o "${workDir}" "${workDir}/input" > "${workDir}/stdout" \
+&& reportFailure 'unexpected zero exit status'
+mv -f "${workDir}/stdout" "${workDir}/testOutput"
+test -s "${workDir}/expectedOutput" \
+&& reportFailure "data was unexpectedly transferred to standard output"
+
+exit ${exitStatus}

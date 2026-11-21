@@ -10,7 +10,7 @@
 # above 500, if the original test's name started with a number, and will run
 # the original, but with each instance of the test subject being run under
 # valgrind.  Counterparts are not generated for tests that never call the
-# runTestSubject or checkOutput functions.
+# runTestSubject function.
 #
 # This script isn't called automatically - it will need to be run whenever
 # new tests are added.
@@ -31,8 +31,8 @@ test -e "${topDir}/configure.ac" \
 find "${topDir}/tests" -type f -name "*.test" -printf '%f\n' \
 | sort \
 | while read -r testFile; do
-	# Skip tests that never call runTestSubject or checkOutput.
-	grep -Fq -e 'runTestSubject' -e 'checkOutput' "${topDir}/tests/${testFile}" 2>/dev/null || continue
+	# Skip tests that never call runTestSubject.
+	grep -Fq -e 'runTestSubject' "${topDir}/tests/${testFile}" 2>/dev/null || continue
 	# Skip tests that call runOtherTestUnderValgrind.
 	grep -Fq 'runOtherTestUnderValgrind' "${topDir}/tests/${testFile}" 2>/dev/null && continue
 

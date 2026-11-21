@@ -286,6 +286,9 @@ After adding a new test, run "`./src/update-tests.sh`".  This creates the
 memory safety counterparts for any eligible tests, and updates the
 "**TESTS**" definition in _Makefile.am_.
 
+The utility script _"src/tests/option-coverage.sh"_ reports on which program
+options have been used in tests, to highlight any which are untested.
+
 
 ## Benchmarking
 

@@ -9,7 +9,7 @@ check_PROGRAMS = checkvalgrind
 dist_doc_DATA = README.md CONTRIBUTING.md docs/INSTALL docs/COPYING docs/NEWS.md docs/ACKNOWLEDGEMENTS.md docs/DEVELOPERS.md
 dist_man1_MANS = docs/pv.1
 
-EXTRA_DIST = docs/pv.1.md docs/benchmark-rw-syscalls-vs-data.sh docs/benchmark-pv-transfers.sh docs/release.cf src/update-tests.sh
+EXTRA_DIST = docs/pv.1.md docs/benchmark-rw-syscalls-vs-data.sh docs/benchmark-pv-transfers.sh docs/release.cf src/update-tests.sh src/tests/option-coverage.sh
 
 pv_SOURCES = \
 src/main/debug.c \

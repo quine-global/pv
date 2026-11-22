@@ -1,0 +1,67 @@
+#!/bin/sh
+#
+# Check that --stats behaves as described in the manual.
+#
+# Copyright 2026 Andrew Wood
+# License GPLv3+: GNU GPL version 3 or later; see `docs/COPYING'.
+
+error="not set - call this from 'make check'"
+true "${sourcePath:?$error}"
+true "${workDir:?$error}"
+test -n "${sourcePath}" && . "${sourcePath}/tests/test-functions.sh"
+
+exitStatus=0
+
+startSubTest
+runTestSubject -vXfSs 10K -L 10K -i 0.1 /dev/zero 2>"${workDir}/stderr" \
+|| reportFailure 'unexpected non-zero exit status'
+tr '\r' '\n' < "${workDir}/stderr" | grep . | sed -n '$p' > "${workDir}/testOutput"
+roundedNumbers="$(awk '{print $(NF-1)}' "${workDir}/testOutput" | awk -F / '{printf "%.0f/%.0f/%.0f/%.0f\n",$1,$2,$3,$4}')"
+valMin="${roundedNumbers%%/*}"
+valAvg="${roundedNumbers#*/}"; valAvg="${valAvg%%/*}"
+valMax="${roundedNumbers%/*}"; valMax="${valMax##*/}"
+valMdev="${roundedNumbers##*/}"
+if ! grep -Eq '^rate min/avg/max/mdev = [0-9.]+/[0-9.]+/[0-9.]+/[0-9.]+ B/s$' "${workDir}/testOutput"; then
+	reportFailure 'output format is not as expected'
+elif ! test "${valMin}" -gt 1000; then
+	reportFailure "min transfer rate was too low"
+elif ! test "${valMax}" -gt 5000; then
+	reportFailure "max transfer rate was too low"
+elif ! test "${valAvg}" -gt 5000; then
+	reportFailure "average transfer rate was too low"
+elif ! test "${valMin}" -lt 19000; then
+	reportFailure "min transfer rate was too high"
+elif ! test "${valMax}" -lt 20000; then
+	reportFailure "max transfer rate was too high"
+elif ! test "${valAvg}" -lt 20000; then
+	reportFailure "average transfer rate was too high"
+fi
+
+# Check with --bits.
+rm -f "${workDir}/testOutput"
+startSubTest
+runTestSubject -v8XfSs 10K -L 10K -i 0.1 /dev/zero 2>"${workDir}/stderr" \
+|| reportFailure 'unexpected non-zero exit status'
+tr '\r' '\n' < "${workDir}/stderr" | grep . | sed -n '$p' > "${workDir}/testOutput"
+roundedNumbers="$(awk '{print $(NF-1)}' "${workDir}/testOutput" | awk -F / '{printf "%.0f/%.0f/%.0f/%.0f\n",$1,$2,$3,$4}')"
+valMin="${roundedNumbers%%/*}"
+valAvg="${roundedNumbers#*/}"; valAvg="${valAvg%%/*}"
+valMax="${roundedNumbers%/*}"; valMax="${valMax##*/}"
+valMdev="${roundedNumbers##*/}"
+if ! grep -Eq '^rate min/avg/max/mdev = [0-9.]+/[0-9.]+/[0-9.]+/[0-9.]+ b/s$' "${workDir}/testOutput"; then
+	reportFailure 'output format is not as expected'
+elif ! test "${valMin}" -gt 1000; then
+	reportFailure "min transfer rate was too low"
+elif ! test "${valMax}" -gt 5000; then
+	reportFailure "max transfer rate was too low"
+elif ! test "${valAvg}" -gt 5000; then
+	reportFailure "average transfer rate was too low"
+elif ! test "${valMin}" -lt 19000; then
+	reportFailure "min transfer rate was too high"
+elif ! test "${valMax}" -lt 20000; then
+	reportFailure "max transfer rate was too high"
+elif ! test "${valAvg}" -lt 20000; then
+	reportFailure "average transfer rate was too high"
+fi
+
+exit ${exitStatus}

@@ -1,0 +1,64 @@
+#!/bin/sh
+#
+# Check that --size behaves as described in the manual when passed a
+# parameter of the form "@directory".
+#
+# Copyright 2026 Andrew Wood
+# License GPLv3+: GNU GPL version 3 or later; see `docs/COPYING'.
+
+error="not set - call this from 'make check'"
+true "${sourcePath:?$error}"
+true "${workDir:?$error}"
+test -n "${sourcePath}" && . "${sourcePath}/tests/test-functions.sh"
+
+exitStatus=0
+
+# Process 100 bytes at 100 bytes per second, interval 0.1 seconds, with the
+# size set from a directory containing 10 files of $1/10 bytes, and
+# expecting a percentage of $2 at the end.
+checkSizeFromDir () {
+	# Make a directory containing 10 files of $1/10 bytes each.
+	rm -rf "${workDir}/input"
+	mkdir "${workDir}/input"
+	mkdir "${workDir}/input/subdir"
+	fileSize="$1"
+	fileSize=$((fileSize/10))
+	for fileName in 1 2 3 4 5; do
+		dd if=/dev/zero bs="${fileSize}" count=1 2>/dev/null >"${workDir}/input/${fileName}"
+		dd if=/dev/zero bs="${fileSize}" count=1 2>/dev/null >"${workDir}/input/subdir/${fileName}"
+	done
+
+	# Run 100 bytes through the program, using the reference directory's
+	# total size as the percentage reference.
+	dd if=/dev/zero bs=100 count=1 2>/dev/null \
+	| runTestSubject -s "@${workDir}/input" -n -i 0.1 -L 100 >/dev/null 2>"${workDir}/testOutput" \
+	|| reportFailure 'unexpected non-zero exit status'
+
+	# If "-s @<directory>" is unsupported, skip the test.
+	if test $? -eq 64; then
+		rm -rf "${workDir}/input"
+		skipTest 'not available on this build'
+	fi
+
+	rm -rf "${workDir}/input"
+
+	lineCount=$(wc -l < "${workDir}/testOutput" | tr -dc '0-9')
+	finalLine=$(sed -n '$p' < "${workDir}/testOutput")
+
+	# The number of output lines should be >5 and <13, and the final
+	# percentage should be $2.
+	#
+	if ! test "${lineCount}" -gt 5; then
+		reportFailure "(reference size=$1) fewer than 6 output lines (${lineCount})"
+	elif ! test "${lineCount}" -lt 13; then
+		reportFailure "(reference size=$1) more than 12 output lines (${lineCount})"
+	elif ! test "${finalLine}" = "$2"; then
+		reportFailure "(reference size=$1): final percentage was not $2 (${finalLine})"
+	fi
+}
+
+startSubTest; checkSizeFromDir 100 100
+startSubTest; checkSizeFromDir 200 50
+startSubTest; checkSizeFromDir 50 200
+
+exit ${exitStatus}

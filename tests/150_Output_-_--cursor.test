@@ -1,0 +1,38 @@
+#!/bin/sh
+#
+# Check that --cursor behaves as described in the manual.
+#
+# Copyright 2026 Andrew Wood
+# License GPLv3+: GNU GPL version 3 or later; see `docs/COPYING'.
+
+error="not set - call this from 'make check'"
+true "${sourcePath:?$error}"
+true "${workDir:?$error}"
+test -n "${sourcePath}" && . "${sourcePath}/tests/test-functions.sh"
+
+# Timeout for each individual test.
+generalTimeout='10'
+
+# These tests require a tmux that can resize its terminal.
+skipTestUnlessTmuxCanResize
+
+exitStatus=0
+
+testInTerminal "${terminalWidth}" ${generalTimeout} \
+"\"\${testSubject}\" -cN in -Ss 10K -L 10K /dev/zero | { sleep 0.5; \"\${testSubject}\" -cN middle; } | { sleep 1; \"\${testSubject}\" -XcN out; }" \
+|| reportFailure 'unexpected non-zero exit status'
+
+grep -qE '^START' "${workDir}/paneCapture" \
+|| skipTest 'cannot test without successful pane capture'
+
+sed '1,/^START/d' < "${workDir}/paneCapture" | grep . > "${workDir}/testOutput"
+
+if ! grep -Eq '^ *in:.*=' "${workDir}/testOutput"; then
+	reportFailure 'no "in" progress line detected'
+elif ! grep -Eq '^ *middle:.*=' "${workDir}/testOutput"; then
+	reportFailure 'no "middle" progress line detected'
+elif ! grep -Eq '^ *out:.*=' "${workDir}/testOutput"; then
+	reportFailure 'no "out" progress line detected'
+fi
+
+exit ${exitStatus}

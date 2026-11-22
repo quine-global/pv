@@ -1,0 +1,52 @@
+#!/bin/sh
+#
+# Check that --null behaves as described in the manual.
+#
+# Copyright 2026 Andrew Wood
+# License GPLv3+: GNU GPL version 3 or later; see `docs/COPYING'.
+
+error="not set - call this from 'make check'"
+true "${sourcePath:?$error}"
+true "${workDir:?$error}"
+test -n "${sourcePath}" && . "${sourcePath}/tests/test-functions.sh"
+
+exitStatus=0
+
+# Pipe in 100 lines and check they are counted correctly.
+startSubTest
+seq 1 100 \
+| tr '\n' '\000' \
+| runTestSubject -Xfb0 -i 0.2 -L 50 2>"${workDir}/stderr" \
+|| reportFailure 'unexpected non-zero exit status'
+tr '\r' '\n' < "${workDir}/stderr" | grep . > "${workDir}/testOutput"
+lineCount=$(sort < "${workDir}/testOutput" | uniq -u | grep -c .)
+lastNumber=$(awk '/[0-9]/{printf "%.0f\n",$1}' < "${workDir}/testOutput" | sed -n '$p')
+# The last number output should be the number of input lines.
+test "${lastNumber}" = "100" \
+|| reportFailure "line counter was incorrect (${lastNumber} instead of 100)"
+# There should be more than 3 output lines as the counter increased.
+test "${lineCount}" -gt 3 \
+|| reportFailure "fewer than 4 line counter values (${lineCount})"
+
+# Read a file containing 200 lines and check the lines are counted correctly
+# and the percentage completion was calculated.
+rm -f "${workDir}/testOutput"
+startSubTest
+seq 1 200 | tr '\n' '\000' > "${workDir}/input"
+runTestSubject -Xfbp0 -i 0.2 -w 30 -L 50 "${workDir}/input" 2>"${workDir}/stderr" \
+|| reportFailure 'unexpected non-zero exit status'
+tr '\r' '\n' < "${workDir}/stderr" | grep . > "${workDir}/testOutput"
+lineCount=$(sort < "${workDir}/testOutput" | uniq -u | grep -c .)
+lastNumber=$(awk '/[0-9]/{printf "%.0f\n",$1}' < "${workDir}/testOutput" | sed -n '$p')
+lastPercentage=$(awk '/[0-9]/{printf "%.0f\n",$NF}' < "${workDir}/testOutput" | sed -n '$p')
+# The last number output should be the number of input lines.
+test "${lastNumber}" = "200" \
+|| reportFailure "line counter was incorrect (${lastNumber} instead of 200)"
+# The last percentage output should be 100.
+test "${lastPercentage}" = "100" \
+|| reportFailure "percentage count was incorrect (${lastNumber} instead of 100)"
+# There should be more than 3 output lines as the counter increased.
+test "${lineCount}" -gt 3 \
+|| reportFailure "fewer than 4 line counter values (${lineCount})"
+
+exit ${exitStatus}

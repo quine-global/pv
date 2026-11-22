@@ -1,0 +1,24 @@
+#!/bin/sh
+#
+# Check that --rate-limit behaves as described in the manual.
+#
+# Copyright 2026 Andrew Wood
+# License GPLv3+: GNU GPL version 3 or later; see `docs/COPYING'.
+
+error="not set - call this from 'make check'"
+true "${sourcePath:?$error}"
+true "${workDir:?$error}"
+test -n "${sourcePath}" && . "${sourcePath}/tests/test-functions.sh"
+
+exitStatus=0
+
+# Transfer 102 bytes at 100 bytes/sec.  It should take at least 1 second.
+startTime=$(date +%S)
+dd if=/dev/zero bs=102 count=1 2>/dev/null \
+| runTestSubject -qXL 100 \
+|| reportFailure 'unexpected non-zero exit status'
+endTime=$(date +%S)
+test "${startTime}" = "${endTime}" \
+&& reportFailure 'transfer took zero seconds'
+
+exit ${exitStatus}

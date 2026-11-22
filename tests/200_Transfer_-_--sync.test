@@ -1,0 +1,40 @@
+#!/bin/sh
+#
+# Check that --sync does not corrupt data.
+#
+# Copyright 2026 Andrew Wood
+# License GPLv3+: GNU GPL version 3 or later; see `docs/COPYING'.
+
+error="not set - call this from 'make check'"
+true "${sourcePath:?$error}"
+true "${workDir:?$error}"
+test -n "${sourcePath}" && . "${sourcePath}/tests/test-functions.sh"
+
+exitStatus=0
+
+# Random data for input.
+dd if=/dev/urandom of="${workDir}/input" bs=1024 count=2560 2>/dev/null
+
+# Check that data transfer works when no modifiers are active.
+startSubTest
+runTestSubject -q "${workDir}/input" > "${workDir}/stdout" \
+|| reportFailure 'unexpected non-zero exit status'
+cmp -s "${workDir}/input" "${workDir}/stdout" \
+|| reportFailure 'transfer was corrupted even without --sync'
+
+# Check that data transfer works when --sync is active.
+startSubTest
+runTestSubject -Y -q "${workDir}/input" > "${workDir}/stdout" \
+|| reportFailure 'unexpected non-zero exit status'
+cmp -s "${workDir}/input" "${workDir}/stdout" \
+|| reportFailure 'transfer was corrupted when using --sync'
+
+# Check that data transfer works when --sync and --rate-limit are both
+# active.
+startSubTest
+runTestSubject -Y -L 800K -q "${workDir}/input" > "${workDir}/stdout" \
+|| reportFailure 'unexpected non-zero exit status'
+cmp -s "${workDir}/input" "${workDir}/stdout" \
+|| reportFailure 'transfer was corrupted when using --sync with --rate-limit'
+
+exit ${exitStatus}

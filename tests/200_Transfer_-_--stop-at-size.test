@@ -1,0 +1,77 @@
+#!/bin/sh
+#
+# Check that --stop-at-size behaves as described in the manual.
+#
+# Copyright 2026 Andrew Wood
+# License GPLv3+: GNU GPL version 3 or later; see `docs/COPYING'.
+
+error="not set - call this from 'make check'"
+true "${sourcePath:?$error}"
+true "${workDir:?$error}"
+test -n "${sourcePath}" && . "${sourcePath}/tests/test-functions.sh"
+
+exitStatus=0
+
+# Try stopping half-way through a file.
+startSubTest
+dd if=/dev/urandom of="${workDir}/inputPart1" bs=1024 count=5 2>/dev/null
+dd if=/dev/urandom of="${workDir}/inputPart2" bs=1024 count=5 2>/dev/null
+cat "${workDir}/inputPart1" "${workDir}/inputPart2" > "${workDir}/inputFile"
+runTestSubject -S -s 5120 -q "${workDir}/inputFile" > "${workDir}/outputFile" \
+|| reportFailure 'unexpected non-zero exit status'
+cmp -s "${workDir}/inputPart1" "${workDir}/outputFile" \
+|| reportFailure 'transferred output did not match the first half of the input file'
+
+# Check that input stops being consumed at the cut-off.
+startSubTest
+printf '%s\n' 'abcdefghi' | {
+runTestSubject -q -S -s 5 > "${workDir}/transferred" || true > "${workDir}/failed"
+cat > "${workDir}/remaining"
+}
+dataTransferred="$(cat "${workDir}/transferred")"
+dataRemaining="$(cat "${workDir}/remaining")"
+if test -e "${workDir}/failed"; then
+	reportFailure 'unexpected non-zero exit status'
+elif ! test "${dataTransferred}" = 'abcde'; then
+	reportFailure "expected transfer of [abcde], got [${dataTransferred}]"
+elif ! test "${dataRemaining}" = 'fghi'; then
+	reportFailure "expected remaining data after transfer to be [fghi], got [${dataRemaining}]"
+fi
+
+# Check that input still stops being consumed at the cut-off, when splice()
+# is turned off.
+startSubTest
+rm -f "${workDir}/failed"
+printf '%s\n' 'abcdefghi' | {
+runTestSubject -q -C -S -s 5 > "${workDir}/transferred" || true > "${workDir}/failed"
+cat > "${workDir}/remaining"
+}
+dataTransferred="$(cat "${workDir}/transferred")"
+dataRemaining="$(cat "${workDir}/remaining")"
+if test -e "${workDir}/failed"; then
+	reportFailure 'unexpected non-zero exit status'
+elif ! test "${dataTransferred}" = 'abcde'; then
+	reportFailure "expected unspliced transfer of [abcde], got [${dataTransferred}]"
+elif ! test "${dataRemaining}" = 'fghi'; then
+	reportFailure "expected remaining data after unspliced transfer to be [fghi], got [${dataRemaining}]"
+fi
+
+# Check that input still stops being consumed at the cut-off, when the
+# output is being discarded with -X.
+startSubTest
+rm -f "${workDir}/failed"
+printf '%s\n' 'abcdefghi' | {
+runTestSubject -X -q -S -s 5 > "${workDir}/transferred" || true > "${workDir}/failed"
+cat > "${workDir}/remaining"
+}
+dataTransferred="$(cat "${workDir}/transferred")"
+dataRemaining="$(cat "${workDir}/remaining")"
+if test -e "${workDir}/failed"; then
+	reportFailure 'unexpected non-zero exit status'
+elif ! test "${dataTransferred}" = ''; then
+	reportFailure "expected empty output from discarding transfer, got [${dataTransferred}]"
+elif ! test "${dataRemaining}" = 'fghi'; then
+	reportFailure "expected remaining data after discarding transfer to be [fghi], got [${dataRemaining}]"
+fi
+
+exit ${exitStatus}

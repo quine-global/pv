@@ -1,0 +1,82 @@
+#!/bin/sh
+#
+# Check that --sparse behaves as described in the manual.
+#
+# Copyright 2026 Andrew Wood
+# License GPLv3+: GNU GPL version 3 or later; see `docs/COPYING'.
+
+error="not set - call this from 'make check'"
+true "${sourcePath:?$error}"
+true "${workDir:?$error}"
+test -n "${sourcePath}" && . "${sourcePath}/tests/test-functions.sh"
+
+exitStatus=0
+
+# Generate some data, with a hole in the middle.
+dd if=/dev/urandom of="${workDir}/input" bs=4096 count=640 2>/dev/null
+dd if=/dev/null of="${workDir}/input" bs=4096 count=0 seek=1280 2>/dev/null
+dd if=/dev/urandom of="${workDir}/input" bs=4096 count=1280 seek=1280 2>/dev/null
+
+# Check that sparse files are supported.
+cat < "${workDir}/input" > "${workDir}/nonSparseInput"
+inputBlocks="$(ls -1s "${workDir}/input" | awk '{print $1}')"
+nonSparseBlocks="$(ls -1s "${workDir}/nonSparseInput" | awk '{print $1}')"
+test "${inputBlocks}" -eq "${nonSparseBlocks}" \
+&& skipTest 'sparse files not supported on this host'
+
+# Transfer bursty input with --sparse into a file, to check that the data is
+# not corrupted, and that the output file is sparse.  Note that the output
+# file's size is not compared with the input size, it's only checked for
+# sparseness, since the number and size of the holes may differ between dd
+# and pv intermittently.
+startSubTest
+{
+dd if="${workDir}/input" bs=1 count=9000
+sleep 1
+dd if="${workDir}/input" bs=1 skip=9000 count=1240
+sleep 1
+dd if="${workDir}/input" bs=1024 skip=10 count=1014
+sleep 1
+dd if="${workDir}/input" bs=1024 skip=1024 count=1024
+sleep 1
+dd if="${workDir}/input" bs=1024 skip=2048
+} 2>/dev/null \
+| runTestSubject -q -O -L 2M > "${workDir}/transferred" \
+|| reportFailure 'unexpected non-zero exit status'
+if ! cmp -s "${workDir}/input" "${workDir}/transferred"; then
+	reportFailure 'transfer corrupted by --sparse'
+fi
+outputBlocks="$(ls -1s "${workDir}/transferred" | awk '{print $1}')"
+if test "${nonSparseBlocks}" -gt "${inputBlocks}" && ! test "${outputBlocks}" -lt "${nonSparseBlocks}"; then
+	reportFailure 'output file from --sparse is not sparse'
+	printf '%s\n' "input file:"
+	ls -ls "${workDir}/input"
+	printf '%s\n' "output file:"
+	ls -ls "${workDir}/transferred"
+	printf '%s\n' "input file without holes:"
+	ls -ls "${workDir}/nonSparseInput"
+fi
+
+# Transfer bursty input with --sparse into a pipe, to check that --sparse
+# into a pipe does not corrupt the data.
+startSubTest
+{
+dd if="${workDir}/input" bs=1 count=9000
+sleep 1
+dd if="${workDir}/input" bs=1 skip=9000 count=1240
+sleep 1
+dd if="${workDir}/input" bs=1024 skip=10 count=1014
+sleep 1
+dd if="${workDir}/input" bs=1024 skip=1024 count=1024
+sleep 1
+dd if="${workDir}/input" bs=1024 skip=2048
+} 2>/dev/null \
+| { runTestSubject -q -O -L 2M || true > "${workDir}/failed"; } \
+| cat > "${workDir}/transferred"
+if test -e "${workDir}/failed"; then
+	reportFailure 'unexpected non-zero exit status'
+elif ! cmp -s "${workDir}/input" "${workDir}/transferred"; then
+	reportFailure 'transfer corrupted by --sparse | cat'
+fi
+
+exit ${exitStatus}

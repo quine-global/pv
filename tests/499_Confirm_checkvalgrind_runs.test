@@ -1,0 +1,19 @@
+#!/bin/sh
+#
+# Check that the checkvalgrind test program runs.
+#
+# Copyright 2026 Andrew Wood
+# License GPLv3+: GNU GPL version 3 or later; see `docs/COPYING'.
+
+error="not set - call this from 'make check'"
+true "${sourcePath:?$error}"
+
+testSubject='./checkvalgrind'
+useValgrind='1'
+orig_f="$f"
+export useValgrind orig_f
+exec 8>&1
+
+test -n "${sourcePath}" && . "${sourcePath}/tests/test-functions.sh"
+
+runWithValgrind do-nothing

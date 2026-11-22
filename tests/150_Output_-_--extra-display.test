@@ -1,0 +1,33 @@
+#!/bin/sh
+#
+# Check that --extra-display runs without problems.
+#
+# Copyright 2026 Andrew Wood
+# License GPLv3+: GNU GPL version 3 or later; see `docs/COPYING'.
+
+error="not set - call this from 'make check'"
+true "${sourcePath:?$error}"
+true "${workDir:?$error}"
+test -n "${sourcePath}" && . "${sourcePath}/tests/test-functions.sh"
+
+exitStatus=0
+
+# Without an extra format string.
+startSubTest
+(dd if=/dev/zero bs=100 count=1 2>/dev/null;
+ sleep 1;
+ dd if=/dev/zero bs=110 count=1 2>/dev/null;
+ sleep 1;
+) | runTestSubject -Xf -i 0.5 -a -x processtitle 2>"${workDir}/stderr" \
+|| reportFailure 'unexpected non-zero exit status'
+
+# With an extra format string.
+startSubTest
+(dd if=/dev/zero bs=100 count=1 2>/dev/null;
+ sleep 1;
+ dd if=/dev/zero bs=110 count=1 2>/dev/null;
+ sleep 1;
+) | runTestSubject -Xf -i 0.5 -a -x 'processtitle:%t %b' 2>"${workDir}/stderr" \
+|| reportFailure 'unexpected non-zero exit status'
+
+exit ${exitStatus}

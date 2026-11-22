@@ -1,0 +1,36 @@
+#!/bin/sh
+#
+# Check that --force behaves as described in the manual.
+#
+# Copyright 2026 Andrew Wood
+# License GPLv3+: GNU GPL version 3 or later; see `docs/COPYING'.
+
+error="not set - call this from 'make check'"
+true "${sourcePath:?$error}"
+true "${workDir:?$error}"
+test -n "${sourcePath}" && . "${sourcePath}/tests/test-functions.sh"
+
+exitStatus=0
+
+# Check that output to a non-terminal stderr is produced with --force.
+startSubTest
+dd if=/dev/zero bs=100 count=1 2>/dev/null \
+| runTestSubject -f -p -i 0.1 -L 100 >/dev/null 2>"${workDir}/stderr" \
+|| reportFailure 'unexpected non-zero exit status'
+tr '\r' '\n' < "${workDir}/stderr" | grep . > "${workDir}/testOutput"
+# There should be more than 2 different lines of output.
+lineCount="$(sort < "${workDir}/testOutput" | uniq -u | grep -c .)"
+test "${lineCount}" -gt 2 \
+|| reportFailure "fewer than 3 different progress lines with \"--force\" (${lineCount})"
+
+# Check that output to a non-terminal stderr is suppressed with there is no
+# --force option.
+startSubTest
+rm -f "${workDir}/testOutput"
+dd if=/dev/zero bs=100 count=1 2>/dev/null \
+| runTestSubject -p -i 0.1 -L 100 >/dev/null 2>"${workDir}/stderr" \
+|| reportFailure 'unexpected non-zero exit status'
+test -s "${workDir}/stderr" \
+&& reportFailure "unexpected output when not using \"--force\""
+
+exit ${exitStatus}

@@ -12,6 +12,7 @@ These _Makefile_ targets are available:
  * "`make check`": run the test suite
  * "`make check SKIP_VALGRIND_TESTS=1`": skip the memory safety tests
  * "`make check EXHAUSTIVE_TESTS=1`": run more in-depth tests
+ * "`make check SKIP_ALL_TESTS=1`": run the test harness but skip all tests
  * "`make testlist`": auto-update the list of tests to run
 
 This project uses the GNU General Public License (GPL) version 3.  If you

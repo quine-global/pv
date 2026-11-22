@@ -152,7 +152,7 @@ To analyse with _cppcheck_, run this from the top of the source tree:
     cppcheck --check-level=exhaustive --force --inline-suppr .
 
 Ignore warnings about _src/tests/checkvalgrind.c_, since that contains
-deliberate memory safety errors to check that _valgrind_ can detect them.
+deliberate memory safety errors to confirm _valgrind_ can detect them.
 
 
 ## Coding conventions

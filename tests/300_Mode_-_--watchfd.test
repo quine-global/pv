@@ -1,0 +1,122 @@
+#!/bin/sh
+#
+# Check that --watchfd works as described in the manual.
+#
+# Copyright 2026 Andrew Wood
+# License GPLv3+: GNU GPL version 3 or later; see `docs/COPYING'.
+
+error="not set - call this from 'make check'"
+true "${sourcePath:?$error}"
+true "${workDir:?$error}"
+test -n "${sourcePath}" && . "${sourcePath}/tests/test-functions.sh"
+
+"${testSubject}" -h | grep -Fq ' -d' \
+|| skipTest "the \`--watchfd' / \`-d' option is not supported on this host"
+
+exitStatus=0
+
+# Input files for processes to read from.
+seq 1 100 > "${workDir}/inputFile1"
+seq 1 300 > "${workDir}/inputFile2"
+
+# Check "--watchfd PID:FD".
+startSubTest
+# Run a background process which waits for pv to start and then performs a
+# few reads from a file.
+true > "${workDir}/pidFile"
+(
+while test -e "${workDir}/pidFile" && ! test -s "${workDir}/pidFile"; do sleep 0.1; done
+sleep 1; read -r line; sleep 1; read -r line; sleep 1
+) <"${workDir}/inputFile1" &
+pid=$!
+sleep 0.1
+runTestSubject -P "${workDir}/pidFile" -d "${pid}:0" -f -i 0.5 >/dev/null 2>"${workDir}/stderr" \
+|| reportFailure 'unexpected non-zero exit status'
+# Skip the test if "-d" did not work.
+grep -Fq ' -d: not available' "${workDir}/stderr" \
+&& skipTest "the \`--watchfd' / \`-d' option is not supported on this host"
+# There should be at least 2 different numbers starting the output lines. 
+positionsReported="$(tr '\r' '\n' < "${workDir}/stderr" | awk '{print $1}' | sort -n | uniq)"
+differentNumbers="$(printf "%s\n" "${positionsReported}" | grep -c .)"
+test "${differentNumbers}" -gt 1 \
+|| reportFailure 'fewer than 2 different file descriptor positions reported'
+
+# Check "--watchfd PID".
+startSubTest
+# Run a background process which waits for pv to start and then performs a
+# few reads from a file, opening a second file descriptor after a short
+# time.
+true > "${workDir}/pidFile"
+(
+while test -e "${workDir}/pidFile" && ! test -s "${workDir}/pidFile"; do sleep 0.1; done
+sleep 1
+read -r line
+sleep 1
+read -r line
+exec 9<"${workDir}/inputFile2"
+sleep 1
+read -r line
+sleep 1
+) <"${workDir}/inputFile1" &
+pid=$!
+sleep 0.1
+runTestSubject -P "${workDir}/pidFile" -d "${pid}" -f -i 0.5 >/dev/null 2>"${workDir}/stderr" \
+|| reportFailure 'unexpected non-zero exit status'
+# Skip the test if "-d" did not work.
+grep -Fq ' -d: not available' "${workDir}/stderr" \
+&& skipTest "the \`--watchfd' / \`-d' option is not supported on this host"
+# Process the output to make it easier to handle.
+# NB "ESC [ A" is "cursor up", we turn that into "-" and a newline.
+tr '\r' '\n' < "${workDir}/stderr" | sed 's/.\[A/-!/g' | tr '!' '\n' | grep . > "${workDir}/testOutput"
+positionsReported="$(awk '/^ *0:/ {print $2}' < "${workDir}/testOutput" | sort -n | uniq)"
+differentNumbers="$(printf "%s\n" "${positionsReported}" | grep -c .)"
+test "${differentNumbers}" -gt 1 \
+|| reportFailure 'fewer than 2 different file positions reported for fd 0'
+grep -Eq '^ *9:' < "${workDir}/testOutput" \
+|| reportFailure 'no information produced for fd 9'
+# The last 6 characters of fd 9's filename should appear.
+grep -Fq 'tFile2:' < "${workDir}/testOutput" \
+|| reportFailure 'filename not reported for fd 9'
+
+# Check "--watchfd PID1 PID2".
+startSubTest
+rm -f "${workDir}/testOutput"
+# Run two background processes which each wait for pv to start and then
+# perform a few reads from a file.
+true > "${workDir}/pidFile"
+(
+while test -e "${workDir}/pidFile" && ! test -s "${workDir}/pidFile"; do sleep 0.1; done
+sleep 1; read -r line <&8; sleep 1; read -r line <&8; sleep 1
+) <&- 8<"${workDir}/inputFile1" &
+pid1=$!
+(
+while test -e "${workDir}/pidFile" && ! test -s "${workDir}/pidFile"; do sleep 0.1; done
+sleep 1; read -r line <&9; sleep 1; read -r line <&9; sleep 1
+) <&- 9<"${workDir}/inputFile2" &
+pid2=$!
+sleep 0.1
+runTestSubject -P "${workDir}/pidFile" -d "${pid1}" "${pid2}" -f -i 0.5 >/dev/null 2>"${workDir}/stderr" \
+|| reportFailure 'unexpected non-zero exit status'
+# Skip the test if "-d" did not work.
+grep -Fq ' -d: not available' "${workDir}/stderr" \
+&& skipTest "the \`--watchfd' / \`-d' option is not supported on this host"
+# Process the output to make it easier to handle.
+# NB "ESC [ A" is "cursor up", we turn that into "-" and a newline.
+tr '\r' '\n' < "${workDir}/stderr" | sed 's/.\[A/-!/g' | tr '!' '\n' | grep . > "${workDir}/testOutput"
+# Check that fd 8 (process 1) has at least 2 positions reported.
+positionsReported="$(awk '/^[0-9 ]+: *8:/ {print $3}' < "${workDir}/testOutput" | sort -n | uniq)"
+differentNumbers="$(printf "%s\n" "${positionsReported}" | grep -c .)"
+test "${differentNumbers}" -gt 1 \
+|| reportFailure 'fewer than 2 different file positions reported for fd 8'
+# Check that fd 9 (process 2) has at least 2 positions reported.
+positionsReported="$(awk '/^[0-9 ]+: *9:/ {print $3}' < "${workDir}/testOutput" | sort -n | uniq)"
+differentNumbers="$(printf "%s\n" "${positionsReported}" | grep -c .)"
+test "${differentNumbers}" -gt 1 \
+|| reportFailure 'fewer than 2 different file positions reported for fd 9'
+# Input filenames for both processes should have been reported.
+grep -Fq 'tFile1:' < "${workDir}/testOutput" \
+|| reportFailure 'filename not reported for fd 8'
+grep -Fq 'tFile2:' < "${workDir}/testOutput" \
+|| reportFailure 'filename not reported for fd 9'
+
+exit ${exitStatus}

@@ -102,6 +102,7 @@ tests/200_Transfer_-_--rate-limit.test \
 tests/200_Transfer_-_--sparse.test \
 tests/200_Transfer_-_--stop-at-size.test \
 tests/200_Transfer_-_--sync.test \
+tests/300_Mode_-_--watchfd.test \
 tests/495_Detect_memory_leak.test \
 tests/496_Detect_file_descriptor_leak.test \
 tests/497_Detect_buffer_overflow.test \
@@ -109,12 +110,8 @@ tests/498_Detect_leak_inside_tmux.test \
 tests/499_Confirm_checkvalgrind_runs.test \
 tests/Memory_safety_-_Remote_control_receiver.test \
 tests/Memory_safety_-_Remote_control_sender.test \
-tests/Memory_safety_-_Watchfd.test \
 tests/Monitor_-_Basic.test \
-tests/Transfer_-_--remote.test \
-tests/Watchfd_-_Multiple_arguments.test \
-tests/Watchfd_-_Multiple_descriptors.test \
-tests/Watchfd_-_Single_descriptor.test
+tests/Transfer_-_--remote.test
 
 # The list of auto-generated memory safety counterpart tests.
 # Update this by running src/tests/update-test-list.sh.
@@ -161,7 +158,8 @@ tests/700_Memory_safety_-_Transfer_-_--output.test \
 tests/700_Memory_safety_-_Transfer_-_--rate-limit.test \
 tests/700_Memory_safety_-_Transfer_-_--sparse.test \
 tests/700_Memory_safety_-_Transfer_-_--stop-at-size.test \
-tests/700_Memory_safety_-_Transfer_-_--sync.test
+tests/700_Memory_safety_-_Transfer_-_--sync.test \
+tests/800_Memory_safety_-_Mode_-_--watchfd.test
 
 TEST_EXTENSIONS = .test
 TEST_LOG_COMPILER = sh

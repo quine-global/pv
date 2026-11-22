@@ -67,7 +67,7 @@ B:%T:                :^\{....\}$
 B:%{buffer-percent}: :^\{....\}$
 B:a%16Ab:                  :^a.{16}b$
 B:a%16{last-written}b:     :^a.{16}b$
-B:a%10000{last-written}b:  :^a.{256}b$
+B:a%10000{last-written}b:  :^a..{255}b$
 B:a%16Lb:                  :^a.{16}b$
 B:a%16{previous-line}b:    :^a.{16}b$
 B:a%48{previous-line}b:    :^a.{48}b$

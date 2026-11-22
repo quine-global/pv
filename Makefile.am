@@ -99,6 +99,7 @@ tests/150_Output_-_--wait.test \
 tests/200_Transfer_-_--direct-io.test \
 tests/200_Transfer_-_--output.test \
 tests/200_Transfer_-_--rate-limit.test \
+tests/200_Transfer_-_--sparse.test \
 tests/200_Transfer_-_--stop-at-size.test \
 tests/200_Transfer_-_--sync.test \
 tests/495_Detect_memory_leak.test \
@@ -110,7 +111,6 @@ tests/Memory_safety_-_Remote_control_receiver.test \
 tests/Memory_safety_-_Remote_control_sender.test \
 tests/Memory_safety_-_Watchfd.test \
 tests/Monitor_-_Basic.test \
-tests/Sparse_-_Basic.test \
 tests/Transfer_-_--remote.test \
 tests/Watchfd_-_Multiple_arguments.test \
 tests/Watchfd_-_Multiple_descriptors.test \
@@ -159,6 +159,7 @@ tests/650_Memory_safety_-_Output_-_--wait.test \
 tests/700_Memory_safety_-_Transfer_-_--direct-io.test \
 tests/700_Memory_safety_-_Transfer_-_--output.test \
 tests/700_Memory_safety_-_Transfer_-_--rate-limit.test \
+tests/700_Memory_safety_-_Transfer_-_--sparse.test \
 tests/700_Memory_safety_-_Transfer_-_--stop-at-size.test \
 tests/700_Memory_safety_-_Transfer_-_--sync.test
 

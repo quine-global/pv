@@ -94,14 +94,14 @@ and adjusting it.  The _".pot"_ file is generated automatically by _make_.
 Next, add the language code to _"po/LINGUAS"_ - this is a list of the
 2-letter codes of the supported languages.
 
-Finally, run "`./config.status`" and "`make -C po update-po`".
+Finally, run "`./config.status`" and "`make update-po`".
 
-When the source code is updated, running "`make -C po update-po`" will
-update the _"pv.pot"_ file so that it lists where all the messages are in
-the source.  It will also use _msgmerge_ to update all of the _".po"_ files
-from the updated _"pv.pot"_ file.  After doing this, look for missing
-translations (empty _"msgstr"_ lines) or translations marked as "fuzzy", as
-these will need to be corrected by translators.
+Running "`make update-po`" will update the _"pv.pot"_ file so that it lists
+where all the messages are in the source.  It will also use _msgmerge_ to
+update all of the _".po"_ files from the updated _"pv.pot"_ file.  After
+doing this, look for missing translations (empty _"msgstr"_ lines) or
+translations marked as "fuzzy", as these will need to be corrected by
+translators.
 
 
 ## Debugging and profiling support
@@ -358,8 +358,7 @@ The package maintainer should run through these steps for a new release:
    * <https://packages.fedoraproject.org/pkgs/pv/pv/>
  * Check for translation updates <https://translate.codeberg.org/projects/pv>
  * Run "`make indent; make indent indentclean check`"
- * Check that _po/POTFILES.in_ is up to date
- * Run "`make -C po update-po`"
+ * Run "`make update-po`"
  * Run "`make analyse`" and see whether remaining warnings can be addressed
  * Version bump and documentation checks:
    * Update the version in _configure.ac_ and _docs/NEWS.md_

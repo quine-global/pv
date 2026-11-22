@@ -206,6 +206,12 @@ indentclean:
 analyse: $(pv_SOURCES:.c=.e) FORCE
 	grep -E -e '^Finished checking --' -e 'Hits = ' $+ 2>/dev/null || true
 
+update-po: FORCE
+	$(AM_V_at)cd $(srcdir) && echo $(pv_SOURCES) | tr ' ' '\n' | grep -Fv .h | sort > po/POTFILES.in.new
+	$(AM_V_at)cmp -s $(srcdir)/po/POTFILES.in.new $(srcdir)/po/POTFILES.in || cp -f $(srcdir)/po/POTFILES.in.new $(srcdir)/po/POTFILES.in
+	$(AM_V_at)rm -f $(srcdir)/po/POTFILES.in.new
+	$(AM_V_at)make -C po update-po
+
 FORCE:
 
 clean-local:

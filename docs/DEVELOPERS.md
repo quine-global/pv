@@ -214,13 +214,14 @@ The following environment variables are available in test scripts:
 Avoid using **$f** because the memory safety counterparts of each test call
 their original versions and that means **$f** may refer to the wrong script.
 
-Only run the test subject as "**${testSubject}**" where it's _not_ part of
-the test, such as when using it to set up a situation to be tested later.
-This is because calls to "**${testSubject}**" are always run as-is, but
-calls to **runTestSubject** are run via _valgrind_ when running the memory
-safety counterpart to a test.
+Call the test subject as "**${testSubject}**" instead of **runTestSubject**
+only where either it's not part of the test, such as when using it to set up
+a situation to be tested later, or when _valgrind_ output would interfere
+with the test itself.  This is because calls to "**${testSubject}**" are
+always run as-is, but calls to **runTestSubject** are run via _valgrind_
+when running the memory safety counterpart to a test.
 
-These functions from "_shared/test-functions.sh_" are available:
+These functions from "_tests/test-functions.sh_" are available:
 
  * **runTestSubject**: run the test subject with the given parameters,
    possibly under _valgrind_ when appropriate.
@@ -233,9 +234,8 @@ These functions from "_shared/test-functions.sh_" are available:
    inside a _tmux_ virtual terminal - refer to the comment block above each
    function definition for full details.
 
-The convention when calling **runTestSubject** is to always redirect
-human-readable output to _${workDir}/testOutput_ and errors to
-_${workDir}/stderr_.
+The convention when calling **runTestSubject** is to redirect human-readable
+output to _${workDir}/testOutput_ and errors to _${workDir}/stderr_.
 
 Localisation variables are set to the "C" locale for predictable output.
 

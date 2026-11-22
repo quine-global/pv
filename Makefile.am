@@ -179,7 +179,6 @@ tests/497_Detect_buffer_overflow.test \
 tests/498_Detect_leak_inside_tmux.test
 
 EXTRA_DIST += $(NORMAL_TESTS) \
-tests/run-valgrind.sh \
 tests/test-env.sh \
 tests/test-functions.sh \
 tests/test-template.sh \

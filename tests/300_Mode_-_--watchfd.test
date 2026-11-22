@@ -119,4 +119,52 @@ grep -Fq 'tFile1:' < "${workDir}/testOutput" \
 grep -Fq 'tFile2:' < "${workDir}/testOutput" \
 || reportFailure 'filename not reported for fd 9'
 
+# Check that "--watchfd =NAME" runs without error (but checking whether it
+# actually watches a process with that name is not currently feasible).
+startSubTest
+rm -f "${workDir}/testOutput"
+runTestSubject -f -d '=x1EaRdxz1mQR' >/dev/null 2>"${workDir}/stderr" \
+|| reportFailure 'unexpected non-zero exit status'
+
+# Check that "--watchfd @LIST" will read watch PIDs from the file LIST.
+startSubTest
+rm -f "${workDir}/testOutput"
+# Run two background processes, as with "--watchfd PID1 PID2" above.
+true > "${workDir}/pidFile"
+true > "${workDir}/watchPids"
+(
+while test -e "${workDir}/pidFile" && ! test -s "${workDir}/pidFile"; do sleep 0.1; done
+sleep 1; read -r line <&8; sleep 1; read -r line <&8; sleep 1
+) <&- 8<"${workDir}/inputFile1" &
+printf '%s\n' "$!" >> "${workDir}/watchPids"
+(
+while test -e "${workDir}/pidFile" && ! test -s "${workDir}/pidFile"; do sleep 0.1; done
+sleep 1; read -r line <&9; sleep 1; read -r line <&9; sleep 1
+) <&- 9<"${workDir}/inputFile2" &
+printf '%s\n' "$!" >> "${workDir}/watchPids"
+sleep 0.1
+runTestSubject -P "${workDir}/pidFile" -d "@${workDir}/watchPids" -f -i 0.5 >/dev/null 2>"${workDir}/stderr" \
+|| reportFailure 'unexpected non-zero exit status'
+# Skip the test if "-d" did not work.
+grep -Fq ' -d: not available' "${workDir}/stderr" \
+&& skipTest "the \`--watchfd' / \`-d' option is not supported on this host"
+# Process the output to make it easier to handle.
+# NB "ESC [ A" is "cursor up", we turn that into "-" and a newline.
+tr '\r' '\n' < "${workDir}/stderr" | sed 's/.\[A/-!/g' | tr '!' '\n' | grep . > "${workDir}/testOutput"
+# Check that fd 8 (process 1) has at least 2 positions reported.
+positionsReported="$(awk '/^[0-9 ]+: *8:/ {print $3}' < "${workDir}/testOutput" | sort -n | uniq)"
+differentNumbers="$(printf "%s\n" "${positionsReported}" | grep -c .)"
+test "${differentNumbers}" -gt 1 \
+|| reportFailure 'fewer than 2 different file positions reported for fd 8'
+# Check that fd 9 (process 2) has at least 2 positions reported.
+positionsReported="$(awk '/^[0-9 ]+: *9:/ {print $3}' < "${workDir}/testOutput" | sort -n | uniq)"
+differentNumbers="$(printf "%s\n" "${positionsReported}" | grep -c .)"
+test "${differentNumbers}" -gt 1 \
+|| reportFailure 'fewer than 2 different file positions reported for fd 9'
+# Input filenames for both processes should have been reported.
+grep -Fq 'tFile1:' < "${workDir}/testOutput" \
+|| reportFailure 'filename not reported for fd 8'
+grep -Fq 'tFile2:' < "${workDir}/testOutput" \
+|| reportFailure 'filename not reported for fd 9'
+
 exit ${exitStatus}

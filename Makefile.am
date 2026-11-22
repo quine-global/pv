@@ -86,6 +86,7 @@ tests/150_Output_-_--bits.test \
 tests/150_Output_-_--cursor.test \
 tests/150_Output_-_--delay-start.test \
 tests/150_Output_-_--extra-display.test \
+tests/150_Output_-_--force.test \
 tests/150_Output_-_--interval.test \
 tests/150_Output_-_--line-mode.test \
 tests/150_Output_-_--name.test \
@@ -108,7 +109,6 @@ tests/499_Confirm_checkvalgrind_runs.test \
 tests/Memory_safety_-_Remote_control_receiver.test \
 tests/Memory_safety_-_Remote_control_sender.test \
 tests/Memory_safety_-_Watchfd.test \
-tests/Modifiers_-_--force.test \
 tests/Monitor_-_Basic.test \
 tests/Sparse_-_Basic.test \
 tests/Transfer_-_--remote.test \
@@ -146,6 +146,7 @@ tests/600_Memory_safety_-_Display_-_--timer.test \
 tests/650_Memory_safety_-_Output_-_--bits.test \
 tests/650_Memory_safety_-_Output_-_--delay-start.test \
 tests/650_Memory_safety_-_Output_-_--extra-display.test \
+tests/650_Memory_safety_-_Output_-_--force.test \
 tests/650_Memory_safety_-_Output_-_--interval.test \
 tests/650_Memory_safety_-_Output_-_--line-mode.test \
 tests/650_Memory_safety_-_Output_-_--name.test \

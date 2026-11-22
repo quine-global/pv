@@ -28,15 +28,5 @@ trap 'rm -rf "${workDir}"' EXIT
 # Show the operator that the test has begun.
 test -t 2 && printf '%s: %s\r' '----' "$f" 1>&2
 
-# Temporary working files, for the test scripts to use.
-workFile1="${workDir}/temp1"
-workFile2="${workDir}/temp2"
-workFile3="${workDir}/temp3"
-workFile4="${workDir}/temp4"
-workFile5="${workDir}/temp5"
-
 # Variables used by the test scripts.
-export f testSubject sourcePath workDir workFile1 workFile2 workFile3 workFile4 workFile5
-
-# TODO: remove workFile1..5 from here and from docs/DEVELOPERS.md, once none
-# of the tests use them any more.
+export f testSubject sourcePath workDir

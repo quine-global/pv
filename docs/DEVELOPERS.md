@@ -209,7 +209,6 @@ The following environment variables are available in test scripts:
  * **${testSubject}**: the binary being tested, e.g. "_./pv_".
  * **${sourcePath}**: the directory above this test's "_tests/_" directory.
  * **${workDir}**: a temporary working directory, removed on exit.
- * **${workFile1}** to **${workFile5}**: temporary working files.
  * **$f**: the test script being run (but see below).
 
 Avoid using **$f** because the memory safety counterparts of each test call

@@ -1,0 +1,54 @@
+#!/bin/sh
+#
+# Check that --remote works as described in the manual.
+#
+# Copyright 2026 Andrew Wood
+# License GPLv3+: GNU GPL version 3 or later; see `docs/COPYING'.
+
+error="not set - call this from 'make check'"
+true "${sourcePath:?$error}"
+true "${workDir:?$error}"
+test -n "${sourcePath}" && . "${sourcePath}/tests/test-functions.sh"
+
+exitStatus=0
+
+"${testSubject}" -h | grep -Fq ' -R' \
+|| skipTest "the \`--remote' / \`-R' option is not supported on this host"
+
+# Generate a 10MiB test file of null bytes.
+dd if=/dev/zero of="${workDir}/inputFile" bs=1024 count=10240 2>/dev/null
+
+true > "${workDir}/pidFile"
+(
+# Don't start doing anything until the main transfer process, started below, has begun.
+while test -e "${workDir}/pidFile" && ! test -s "${workDir}/pidFile"; do sleep 0.1; done
+mainPid="$(cat "${workDir}/pidFile")"
+for loopCount in 1 2 3; do
+	runTestSubject -R "${mainPid}" -apterb        || { true > "${workDir}/failed"; exit 1; }
+	sleep 0.2
+	runTestSubject -R "${mainPid}" -p             || { true > "${workDir}/failed"; exit 1; }
+	sleep 0.2
+	runTestSubject -R "${mainPid}" -N "test"      || { true > "${workDir}/failed"; exit 1; }
+	sleep 0.2
+	runTestSubject -R "${mainPid}" -F "%e"        || { true > "${workDir}/failed"; exit 1; }
+	sleep 0.2
+	runTestSubject -R "${mainPid}" -x "window:%b" || { true > "${workDir}/failed"; exit 1; }
+	sleep 0.2
+	runTestSubject -R "${mainPid}" -N "."	      || { true > "${workDir}/failed"; exit 1; }
+	sleep 0.2
+done
+runTestSubject -R "${mainPid}" -L 10M || { true > "${workDir}/failed"; exit 1; }
+) &
+
+runTestSubject -L 2M -f -P "${workDir}/pidFile" "${workDir}/inputFile" > "${workDir}/stdout" 2>"${workDir}/stderr" \
+|| reportFailure 'unexpected non-zero exit status'
+
+test -e "${workDir}/failed" && reportFailure 'unexpected sender non-zero exit status'
+
+# Make sure there is more than one length of line (excluding blank lines).
+lineLengths=$(tr '\r' '\n' < "${workDir}/stderr" | awk '{print length($0)}' | grep -Fvx 0 | sort -n | uniq | wc -l | tr -dc '0-9')
+
+test "${lineLengths}" -gt 1 \
+|| reportFailure 'only one line length seen - format changes failed'
+
+exit ${exitStatus}

@@ -97,6 +97,7 @@ tests/150_Output_-_--stats.test \
 tests/150_Output_-_--wait.test \
 tests/200_Transfer_-_--output.test \
 tests/200_Transfer_-_--rate-limit.test \
+tests/200_Transfer_-_--stop-at-size.test \
 tests/495_Detect_memory_leak.test \
 tests/496_Detect_file_descriptor_leak.test \
 tests/497_Detect_buffer_overflow.test \
@@ -111,8 +112,6 @@ tests/Modifiers_-_--sync.test \
 tests/Monitor_-_Basic.test \
 tests/Sparse_-_Basic.test \
 tests/Transfer_-_--remote.test \
-tests/Transfer_-_--stop-at-size_reads.test \
-tests/Transfer_-_--stop-at-size.test \
 tests/Watchfd_-_Multiple_arguments.test \
 tests/Watchfd_-_Multiple_descriptors.test \
 tests/Watchfd_-_Single_descriptor.test
@@ -157,7 +156,8 @@ tests/650_Memory_safety_-_Output_-_--size.test \
 tests/650_Memory_safety_-_Output_-_--stats.test \
 tests/650_Memory_safety_-_Output_-_--wait.test \
 tests/700_Memory_safety_-_Transfer_-_--output.test \
-tests/700_Memory_safety_-_Transfer_-_--rate-limit.test
+tests/700_Memory_safety_-_Transfer_-_--rate-limit.test \
+tests/700_Memory_safety_-_Transfer_-_--stop-at-size.test
 
 TEST_EXTENSIONS = .test
 TEST_LOG_COMPILER = sh

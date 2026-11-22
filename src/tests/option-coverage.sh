@@ -98,8 +98,7 @@ while read -r shortOption; do
 	printf '%-30s | -%s, --%s\n' "${testedStatus}" "${shortOption}" "$(printf '%s\n' "${longOptions}" | sed 's/ /, --/g;s/, --$//')"
 	cat "${workDir}/testsUsingShortOption" "${workDir}/testsUsingLongOption" \
 	| sort -u \
-	| sed 's/^/    /;s/\.test$//' \
-	| fmt
+	| sed 's/^/    /;s/\.test$//'
 	printf '\n'
 	countChecked=$((1+countChecked))
 done

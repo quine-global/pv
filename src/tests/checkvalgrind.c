@@ -28,6 +28,8 @@ int main(int argc, char **argv)
 	} else if (2 == argc && 0 == strcmp(argv[1], "overflow")) {
 		/* Write past the end of a buffer. */
 		char *buf;
+#pragma GCC diagnostic ignored "-Warray-bounds"
+#pragma GCC diagnostic ignored "-Wstringop-overflow"
 		buf = malloc(1020);
 		buf[1020] = 'a';
 		printf("%s: %p\n", "overflowed this buffer", buf);

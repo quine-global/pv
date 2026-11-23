@@ -86,7 +86,11 @@ startSubTest
 cat "${workDir}/zeroes" | runTestSubject -Xfe -i 0.1 -L 45 -s 10T 2>"${workDir}/stderr" \
 || reportFailure 'unexpected non-zero exit status'
 tr '\r' '\n' < "${workDir}/stderr" | grep : | uniq > "${workDir}/testOutput"
-grep -qxF 'ETA 999999:23:59:59' "${workDir}/testOutput" \
-|| reportFailure 'ETA overflow was not displayed as expected'
+if ! grep -qxF 'ETA 999999:23:59:59' "${workDir}/testOutput"; then
+	# On 32-bit CentOS 5, this comes out as "24854:23:59:59".
+	if ! grep -qxF 'ETA 24854:23:59:59' "${workDir}/testOutput"; then
+		reportFailure 'ETA overflow was not displayed as expected'
+	fi
+fi
 
 exit ${exitStatus}

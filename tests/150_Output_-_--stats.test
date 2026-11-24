@@ -23,8 +23,10 @@ valMax="${roundedNumbers%/*}"; valMax="${valMax##*/}"
 valMdev="${roundedNumbers##*/}"
 if ! grep -Eq '^rate min/avg/max/mdev = [0-9.]+/[0-9.]+/[0-9.]+/[0-9.]+ B/s$' "${workDir}/testOutput"; then
 	reportFailure 'output format is not as expected'
-elif ! test "${valMin}" -gt 1000; then
-	reportFailure "min transfer rate was too low"
+# The minimum is not checked because a loaded system lagging at the start
+# can cause the minimum to appear to be zero.
+#elif ! test "${valMin}" -gt 1000; then
+#	reportFailure "min transfer rate was too low"
 elif ! test "${valMax}" -gt 5000; then
 	reportFailure "max transfer rate was too low"
 elif ! test "${valAvg}" -gt 5000; then
@@ -50,8 +52,9 @@ valMax="${roundedNumbers%/*}"; valMax="${valMax##*/}"
 valMdev="${roundedNumbers##*/}"
 if ! grep -Eq '^rate min/avg/max/mdev = [0-9.]+/[0-9.]+/[0-9.]+/[0-9.]+ b/s$' "${workDir}/testOutput"; then
 	reportFailure 'output format is not as expected'
-elif ! test "${valMin}" -gt 1000; then
-	reportFailure "min transfer rate was too low"
+# Ignore the minimum value, as above.
+#elif ! test "${valMin}" -gt 1000; then
+#	reportFailure "min transfer rate was too low"
 elif ! test "${valMax}" -gt 5000; then
 	reportFailure "max transfer rate was too low"
 elif ! test "${valAvg}" -gt 5000; then

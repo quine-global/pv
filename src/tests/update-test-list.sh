@@ -39,10 +39,13 @@ find "${topDir}/tests" -type f -name "*.test" -printf '%f\n' \
 > "${workDir}/normalTests"
 
 # Generate a list of auto-generated tests.
-find "${topDir}/tests" -type f -name "[0-4][0-9][0-9]_*.test" -printf '%f\n' \
+find "${topDir}/tests" -type f -name "[0-4][0-9][0-9]_*.test" -print \
 | sort \
 | {
 while read -r testFile; do
+	# Strip the path from the filename since "find -printf '%f\n'" isn't
+	# available on BSDs.
+	testFile="${testFile##*/}"
 	# Skip tests that never call runTestSubject.
 	grep -Fq -e 'runTestSubject' "${topDir}/tests/${testFile}" 2>/dev/null || continue
 	# Skip tests that call runOtherTestUnderValgrind.

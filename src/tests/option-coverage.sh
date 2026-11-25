@@ -33,9 +33,12 @@ awk '{print $1}' < "${workDir}/options" | sort -u > "${workDir}/shortOptions"
 # For each test script, find any invocations of runTestSubject or
 # ${testSubject} and determine the options passed to them.
 mkdir "${workDir}/testedShort" "${workDir}/testedLong"
-find "${topDir}/tests" -type f -name "*.test" -printf '%f\n' \
+find "${topDir}/tests" -type f -name "*.test" -print \
 | sort \
 | while read -r testFile; do
+	# Strip the path from the filename since "find -printf '%f\n'" isn't
+	# available on BSDs.
+	testFile="${testFile##*/}"
 	# Rejoin lines ending in "\"; then break lines on command endings,
 	# redirections, and pipes; then find only lines calling
 	# runTestSubject or ${testSubject} and remove everything up to that

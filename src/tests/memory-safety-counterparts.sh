@@ -22,9 +22,12 @@ test -e "${srcdir}/configure.ac" \
 
 test -d "${outputDir}/tests" || mkdir "${outputDir}/tests" || exit 1
 
-find "${srcdir}/tests" -type f -name "[0-4][0-9][0-9]_*.test" -printf '%f\n' \
+find "${srcdir}/tests" -type f -name "[0-4][0-9][0-9]_*.test" -print \
 | sort \
 | while read -r testFile; do
+	# Strip the path from the filename since "find -printf '%f\n'" isn't
+	# available on BSDs.
+	testFile="${testFile##*/}"
 	# Skip tests that never call runTestSubject.
 	grep -Fq -e 'runTestSubject' "${srcdir}/tests/${testFile}" 2>/dev/null || continue
 	# Skip tests that call runOtherTestUnderValgrind.

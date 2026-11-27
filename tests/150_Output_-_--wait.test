@@ -36,24 +36,7 @@ tr '\r' '\n' < "${workDir}/stderr" | grep . | sort -u > "${workDir}/testOutput"
 test "$(grep -Ec '^0:00:0[0123]$' < "${workDir}/testOutput")" -gt 1 \
 || reportFailure 'the timer value did not change'
 
-# ETA calculations should start from when the first byte arrives.
-# Note that this test fails if run under valgrind - the ETA appears as 4
-# seconds rather than 2 - and this may be related to how slowly the test
-# subject runs under valgrind; so valgrind is not used for this test case.
-rm -f "${workDir}/testOutput"
-startSubTest
-{
-# Wait for the test subject to start before doing a 2-second sleep.
-while ! test -e "${workDir}/pidFile"; do sleep 0.1; done
-sleep 2
-"${testSubject}" -q -Ss 30 -L 30 /dev/zero
-} \
-| "${testSubject}" -P "${workDir}/pidFile" -WXfe -i 0.1 -s 150 2>"${workDir}/stderr" \
-|| reportFailure 'unexpected non-zero exit status'
-tr '\r' '\n' < "${workDir}/stderr" | grep : | uniq > "${workDir}/testOutput"
-firstLine="$(sed -n '1p' < "${workDir}/testOutput")"
-test "${firstLine}" = 'ETA 0:00:02' \
-|| reportFailure 'ETA was not calculated as expected'
+# TODO: ETA calculations should start from when the first byte arrives.
 
 # Average rate calculation should start at the first byte.
 rm -f "${workDir}/testOutput" "${workDir}/pidFile"

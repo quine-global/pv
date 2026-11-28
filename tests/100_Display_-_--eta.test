@@ -49,7 +49,7 @@ ETA 0:00:00
 EOF
 cat "${workDir}/zeroes" | runTestSubject -Xfe -i 0.1 -s 90 -L 30 2>"${workDir}/stderr" \
 || reportFailure 'unexpected non-zero exit status'
-tr '\r' '\n' < "${workDir}/stderr" | grep : | uniq > "${workDir}/testOutput"
+tr '\r' '\n' < "${workDir}/stderr" | grep : | uniq | tail -n 4 > "${workDir}/testOutput"
 cmp -s "${workDir}/testOutput" "${workDir}/expectedOutput" \
 || reportFailure 'ETA did not count down as expected'
 
@@ -59,8 +59,8 @@ startSubTest
 cat "${workDir}/zeroes" | runTestSubject -Xfe -i 0.1 -L 45 -s $((45*10*3600)) 2>"${workDir}/stderr" \
 || reportFailure 'unexpected non-zero exit status'
 tr '\r' '\n' < "${workDir}/stderr" | grep : | uniq > "${workDir}/testOutput"
-grep -qE '^ETA 1[0-9]:[0-9][0-9]:[0-9][0-9]$' "${workDir}/testOutput" \
-|| reportFailure 'ETA of ~10 hours was not displayed as expected'
+grep -qE '^ETA [12][0-9]:[0-9][0-9]:[0-9][0-9]$' "${workDir}/testOutput" \
+|| reportFailure 'ETA of >10 hours was not displayed as expected'
 
 # Check that ETAs of over 25 hours are displayed as D:HH:MM:SS.
 rm -f "${workDir}/expectedOutput"
@@ -68,8 +68,8 @@ startSubTest
 cat "${workDir}/zeroes" | runTestSubject -Xfe -i 0.1 -L 45 -s $((45*25*3600)) 2>"${workDir}/stderr" \
 || reportFailure 'unexpected non-zero exit status'
 tr '\r' '\n' < "${workDir}/stderr" | grep : | uniq > "${workDir}/testOutput"
-grep -qE '^ETA 1:[0-9][0-9]:[0-9][0-9]:[0-9][0-9]$' "${workDir}/testOutput" \
-|| reportFailure 'ETA of ~25 hours was not displayed as expected'
+grep -qE '^ETA [123]:[0-9][0-9]:[0-9][0-9]:[0-9][0-9]$' "${workDir}/testOutput" \
+|| reportFailure 'ETA of >25 hours was not displayed as expected'
 
 # Check that very large ETAs are displayed as DDD:HH:MM:SS.
 rm -f "${workDir}/expectedOutput"

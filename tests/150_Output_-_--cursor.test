@@ -18,8 +18,12 @@ skipTestUnlessTmuxCanResize
 
 exitStatus=0
 
+true > "${workDir}/pid1"
+true > "${workDir}/pid2"
 testInTerminal "${terminalWidth}" ${generalTimeout} \
-"\"\${testSubject}\" -cN in -Ss 10K -L 10K /dev/zero | { sleep 0.5; \"\${testSubject}\" -cN middle; } | { sleep 1; \"\${testSubject}\" -XcN out; }" \
+"\"\${testSubject}\" -cN in -Ss 10K -L 10K -P \${workDir}/pid1 /dev/zero \
+| { waitForPidFile \${workDir}/pid1; \"\${testSubject}\" -P \${workDir}/pid2 -cN middle; } \
+| { waitForPidFile \${workDir}/pid2; \"\${testSubject}\" -XcN out; }" \
 || reportFailure 'unexpected non-zero exit status'
 
 grep -qE '^START' "${workDir}/paneCapture" \

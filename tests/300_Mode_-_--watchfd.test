@@ -25,7 +25,7 @@ startSubTest
 # few reads from a file.
 true > "${workDir}/pidFile"
 (
-while test -e "${workDir}/pidFile" && ! test -s "${workDir}/pidFile"; do sleep 0.1; done
+waitForPidFile
 sleep 1; read -r line; sleep 1; read -r line; sleep 1
 ) <"${workDir}/inputFile1" &
 pid=$!
@@ -48,7 +48,7 @@ startSubTest
 # time.
 true > "${workDir}/pidFile"
 (
-while test -e "${workDir}/pidFile" && ! test -s "${workDir}/pidFile"; do sleep 0.1; done
+waitForPidFile
 sleep 1
 read -r line
 sleep 1
@@ -85,12 +85,12 @@ rm -f "${workDir}/testOutput"
 # perform a few reads from a file.
 true > "${workDir}/pidFile"
 (
-while test -e "${workDir}/pidFile" && ! test -s "${workDir}/pidFile"; do sleep 0.1; done
+waitForPidFile
 sleep 1; read -r line <&8; sleep 1; read -r line <&8; sleep 1
 ) <&- 8<"${workDir}/inputFile1" &
 pid1=$!
 (
-while test -e "${workDir}/pidFile" && ! test -s "${workDir}/pidFile"; do sleep 0.1; done
+waitForPidFile
 sleep 1; read -r line <&9; sleep 1; read -r line <&9; sleep 1
 ) <&- 9<"${workDir}/inputFile2" &
 pid2=$!
@@ -133,12 +133,12 @@ rm -f "${workDir}/testOutput"
 true > "${workDir}/pidFile"
 true > "${workDir}/watchPids"
 (
-while test -e "${workDir}/pidFile" && ! test -s "${workDir}/pidFile"; do sleep 0.1; done
+waitForPidFile
 sleep 1; read -r line <&8; sleep 1; read -r line <&8; sleep 1
 ) <&- 8<"${workDir}/inputFile1" &
 printf '%s\n' "$!" >> "${workDir}/watchPids"
 (
-while test -e "${workDir}/pidFile" && ! test -s "${workDir}/pidFile"; do sleep 0.1; done
+waitForPidFile
 sleep 1; read -r line <&9; sleep 1; read -r line <&9; sleep 1
 ) <&- 9<"${workDir}/inputFile2" &
 printf '%s\n' "$!" >> "${workDir}/watchPids"

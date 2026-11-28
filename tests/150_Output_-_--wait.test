@@ -40,10 +40,11 @@ test "$(grep -Ec '^0:00:0[0123]$' < "${workDir}/testOutput")" -gt 1 \
 
 # Average rate calculation should start at the first byte.
 rm -f "${workDir}/testOutput" "${workDir}/pidFile"
+true > "${workDir}/pidFile"
 startSubTest
 {
 # Wait for the test subject to start before doing a 2-second sleep.
-while ! test -e "${workDir}/pidFile"; do sleep 0.1; done
+waitForPidFile
 sleep 2
 "${testSubject}" -q -Ss 100 -L 50 /dev/zero
 } \

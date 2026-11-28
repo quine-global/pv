@@ -21,7 +21,7 @@ dd if=/dev/zero of="${workDir}/inputFile" bs=1024 count=10240 2>/dev/null
 true > "${workDir}/pidFile"
 (
 # Don't start doing anything until the main transfer process, started below, has begun.
-while test -e "${workDir}/pidFile" && ! test -s "${workDir}/pidFile"; do sleep 0.1; done
+waitForPidFile
 mainPid="$(cat "${workDir}/pidFile")"
 for loopCount in 1 2 3; do
 	runTestSubject -R "${mainPid}" -apterb        || { true > "${workDir}/failed"; exit 1; }

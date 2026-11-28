@@ -27,7 +27,7 @@ true > "${workDir}/transferPid"
 set +e
 # Don't start doing anything until the main transfer process, started below,
 # has begun.
-while test -e "${workDir}/transferPid" && ! test -s "${workDir}/transferPid"; do sleep 0.1; done
+waitForPidFile "${workDir}/transferPid"
 sleep 2
 transferPid="$(cat "${workDir}/transferPid")"
 # shellcheck disable=SC2034 # loopCount is deliberately unused.

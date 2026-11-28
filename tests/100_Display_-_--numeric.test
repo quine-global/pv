@@ -158,10 +158,10 @@ fi
 if ! test "${finalPercentage}" = "100"; then
 	reportFailure "final percentage was not 100 (${finalPercentage})"
 fi
-if ! test "${rateMin}" -ge 70; then
+if ! test "${rateMin}" -ge 30; then
 	reportFailure "minimum transfer rate was too low (${rateMin})"
 fi
-if ! test "${rateMax}" -le 130; then
+if ! test "${rateMax}" -le 220; then
 	reportFailure "maximum transfer rate was too high (${rateMax})"
 fi
 

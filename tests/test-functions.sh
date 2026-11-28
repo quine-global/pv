@@ -362,6 +362,8 @@ runOtherTestUnderValgrind () {
 #
 # The message line is prefixed with the current sub-test number, if any
 # startSubTest has been called at any point.
+#
+# If no message is provided, a default of "unexpected failure" is used.
 reportFailure () {
 	if test -e "${workDir}/expectedOutput" \
 	  && test -e "${workDir}/testOutput" \
@@ -378,7 +380,11 @@ reportFailure () {
 	test -s "${workDir}/stderr" && { printf "%s\n" 'stderr:'; sed 's,^,> ,' "${workDir}/stderr"; }
 	type failureAdditionalInfo >/dev/null 2>&1 && failureAdditionalInfo
 	test -n "${thisSubTest}" && printf '(%s %d): ' 'sub-test' "${thisSubTest}"
-	printf "%s\n" "$*"
+	if test -n "$*"; then
+		printf "%s\n" "$*"
+	else
+		printf "%s\n" 'unexpected failure'
+	fi
 	exitStatus=1
 }
 

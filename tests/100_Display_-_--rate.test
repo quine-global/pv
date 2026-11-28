@@ -43,11 +43,13 @@ fi
 # Check that a transfer with a pause in it results in multiple different
 # rates being reported.
 startSubTest
+true > "${workDir}/pidFile"
 # Transfer 200 bytes as two 100-byte blocks with a 2-second gap between.
-(dd if=/dev/zero bs=100 count=1 2>/dev/null;
+(waitForPidFile;
+ dd if=/dev/zero bs=100 count=1 2>/dev/null;
  sleep 2;
  dd if=/dev/zero bs=100 count=1 2>/dev/null;
-) | runTestSubject -Xfr -i 0.5 2>"${workDir}/stderr" \
+) | runTestSubject -Xfr -i 0.5 -P "${workDir}/pidFile" 2>"${workDir}/stderr" \
 || reportFailure 'unexpected non-zero exit status'
 tr '\r' '\n' < "${workDir}/stderr" > "${workDir}/testOutput"
 # Count the number of different rates output.
@@ -62,7 +64,9 @@ test "${rateCount}" -gt 2 \
 # described here:
 # http://bugs.debian.org/cgi-bin/bugreport.cgi?bug=586763
 # Transfer 1500kB of data in a bursty fashion.
+true > "${workDir}/pidFile"
 {
+waitForPidFile;
 dd if=/dev/zero bs=1k count=999;
 sleep 1;
 dd if=/dev/zero bs=1k count=1;
@@ -72,7 +76,7 @@ sleep 1;
 dd if=/dev/zero bs=1k count=500;
 sleep 1;
 } 2>/dev/null \
-| runTestSubject -rtIf -s 1500k >/dev/null 2>"${workDir}/stderr" \
+| runTestSubject -rtIf -s 1500k -P "${workDir}/pidFile" >/dev/null 2>"${workDir}/stderr" \
 || reportFailure 'unexpected non-zero exit status'
 tr '\r' '\n' < "${workDir}/stderr" | grep . > "${workDir}/testOutput"
 # Count how many different line lengths there are.

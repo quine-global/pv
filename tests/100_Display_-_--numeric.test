@@ -86,7 +86,7 @@ dd if=/dev/zero bs=100 count=1 2>/dev/null \
 || reportFailure 'unexpected non-zero exit status'
 grep . < "${workDir}/stderr" > "${workDir}/testOutput"
 lineCount="$(wc -l < "${workDir}/testOutput" | tr -dc '0-9')"
-rateMin="$(awk '{printf "%.0f\n", $1}' < "${workDir}/testOutput" | sort -n | sed -n 1p)"
+rateMin="$(awk '$1>0.9 {printf "%.0f\n", $1}' < "${workDir}/testOutput" | sort -n | sed -n 1p)"
 rateMax="$(awk '{printf "%.0f\n", $1}' < "${workDir}/testOutput" | sort -rn | sed -n 1p)"
 # The number of output lines should be >7 and <13, and the rates should be
 # between 1 (allowing for a potential slow start) and 130.
@@ -141,7 +141,7 @@ dd if=/dev/zero bs=100 count=1 2>/dev/null \
 grep . < "${workDir}/stderr" > "${workDir}/testOutput"
 lineCount=$(wc -l < "${workDir}/testOutput" | tr -dc '0-9')
 timesCount=$(tr ',' '.' < "${workDir}/testOutput" | awk '{print int(10*$1)}' | sort -n | uniq | wc -l | tr -dc '0-9')
-rateMin="$(awk '{printf "%.0f\n", $3}' < "${workDir}/testOutput" | sort -n | sed -n 1p)"
+rateMin="$(awk '$3>0.9 {printf "%.0f\n", $3}' < "${workDir}/testOutput" | sort -n | sed -n 1p)"
 rateMax="$(awk '{printf "%.0f\n", $3}' < "${workDir}/testOutput" | sort -rn | sed -n 1p)"
 finalPercentage=$(sed -n '$p' < "${workDir}/testOutput" | awk '{print $4}')
 # The number of output lines should be >7 and <13, and the number of

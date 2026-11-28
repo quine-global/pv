@@ -298,6 +298,29 @@ runTestSubject () {
 	fi
 }
 
+# Wait for a file $1 to either stop being empty or to stop existing - such
+# as when a PID file gets populated with a PID, or when the program exits
+# and removes the PID file. Waits for up to $2 seconds.
+# If no filename is passed, defaults to $workDir/pidFile.  If no timeout is
+# passed, waits for 60 seconds.  Returns nonzero if the file remained
+# present and empty until the timeout.
+waitForPidFile () {
+	waitOnFile="$1"
+	waitMaxSeconds="$2"
+	test -n "${waitOnFile}" || waitOnFile="${workDir}/pidFile"
+	test -n "${waitMaxSeconds}" || waitMaxSeconds='60'
+	sleepCount=0
+	while test -e "${waitOnFile}" && ! test -s "${waitOnFile}"; do
+		sleepCount=$((1+sleepCount))
+		if ! test "${sleepCount}" -lt $((10*waitMaxSeconds)); then
+			printf "%s: %s\n" "${waitOnFile}" 'waitForPidFile timeout reached'
+			return 1
+		fi
+		sleep 0.1
+	done
+	return 0
+}
+
 # Run the test subject under valgrind, with the given parameters passed to
 # the test subject; if valgrind reports an error, exit the script
 # immediately with status 1, otherwise return the test subject's return

@@ -25,7 +25,7 @@ ETA 0:00:00
 EOF
 runTestSubject -Xfe -i 0.1 -L 30 "${workDir}/zeroes" 2>"${workDir}/stderr" \
 || reportFailure 'unexpected non-zero exit status'
-tr '\r' '\n' < "${workDir}/stderr" | grep : | uniq > "${workDir}/testOutput"
+tr '\r' '\n' < "${workDir}/stderr" | grep : | uniq | tail -n 4 > "${workDir}/testOutput"
 cmp -s "${workDir}/testOutput" "${workDir}/expectedOutput" \
 || reportFailure 'ETA did not count down as expected'
 

@@ -27,6 +27,8 @@ true > "${workDir}/pidFile"
 waitForPidFile
 sleep 2
 printf '%s\n' 'abcd'
+# Wait a brief time otherwise on MacOS Sonoma the input isn't detected.
+sleep 0.2
 } | runTestSubject -WXtbf -i 0.1 -P "${workDir}/pidFile" 2>"${workDir}/stderr" \
 || reportFailure 'unexpected non-zero exit status'
 tr '\r' '\n' < "${workDir}/stderr" | grep . > "${workDir}/testOutput"

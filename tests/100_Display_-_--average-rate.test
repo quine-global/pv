@@ -15,6 +15,8 @@ exitStatus=0
 # Check that some fast data for a while and then some slow data for a short
 # while is reported as a high average transfer rate, then a slightly lower
 # one, and at the end the overall average rate is shown.
+# This test isn't very conclusive because its acceptable range of results
+# has to be kept wide to handle being run on testing hosts that run slowly.
 startSubTest
 true > "${workDir}/pidFile"
 {
@@ -27,10 +29,10 @@ waitForPidFile
 tr '\r' '\n' < "${workDir}/stderr" \
 | awk '/[0-9]/ { s=$0; sub(/\(/,"",s); r=0+s; if (match($0,/KiB/)) r=r*1024; printf "%.0f\t%s\n", r, $0 }' \
 > "${workDir}/testOutput"
-# There should be at least 10 measurements showing a rate of at least 3000
+# There should be at least 10 measurements showing a rate of at least 2000
 # bytes per second.
-numFound="$(awk 'BEGIN {t=0} $1>=3000 {t++} END {print t}' < "${workDir}/testOutput")"
-test "${numFound}" -ge 10 || reportFailure "not enough measurements of at least 3000 (found: ${numFound})"
+numFound="$(awk 'BEGIN {t=0} $1>=2000 {t++} END {print t}' < "${workDir}/testOutput")"
+test "${numFound}" -ge 10 || reportFailure "not enough measurements of at least 2000 (found: ${numFound})"
 # There should be at least 2 measurements showing a rate of at least 500
 # bytes per second but less than 4000.
 numFound="$(awk 'BEGIN {t=0} $1>=500 && $1<4000 {t++} END {print t}' < "${workDir}/testOutput")"

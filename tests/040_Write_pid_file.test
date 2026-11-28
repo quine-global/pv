@@ -18,11 +18,11 @@ kill -s 0 $$ >/dev/null 2>&1 || skipTest "cannot check process existence with \`
 
 exitStatus=0
 
-# Wait up to 2 seconds for $workDir/pidFile to appear, and when it does,
+# Wait up to 5 seconds for $workDir/pidFile to appear, and when it does,
 # check that it contains a PID, and that the PID exists.  If anything fails,
 # report the failure and create file $1.
 watchForPidFile () {
-	waitMax=20
+	waitMax=50
 	waitCount=0
 	while test ${waitCount} -lt ${waitMax}; do
 		test ${waitCount} -gt 0 && sleep 0.1

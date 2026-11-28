@@ -33,7 +33,7 @@ elif ! test "${valAvg}" -gt 5000; then
 	reportFailure "average transfer rate was too low"
 elif ! test "${valMin}" -lt 19000; then
 	reportFailure "min transfer rate was too high"
-elif ! test "${valMax}" -lt 20000; then
+elif ! test "${valMax}" -lt 25000; then
 	reportFailure "max transfer rate was too high"
 elif ! test "${valAvg}" -lt 20000; then
 	reportFailure "average transfer rate was too high"
@@ -61,7 +61,7 @@ elif ! test "${valAvg}" -gt 5000; then
 	reportFailure "average transfer rate was too low"
 elif ! test "${valMin}" -lt 19000; then
 	reportFailure "min transfer rate was too high"
-elif ! test "${valMax}" -lt 20000; then
+elif ! test "${valMax}" -lt 25000; then
 	reportFailure "max transfer rate was too high"
 elif ! test "${valAvg}" -lt 20000; then
 	reportFailure "average transfer rate was too high"

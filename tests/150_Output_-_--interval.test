@@ -12,7 +12,9 @@ test -n "${sourcePath}" && . "${sourcePath}/tests/test-functions.sh"
 
 exitStatus=0
 
-sleep 1.5 | runTestSubject -f -i 0.1 >/dev/null 2>"${workDir}/stderr" \
+true > "${workDir}/pidFile"
+{ waitForPidFile; sleep 1.5; } \
+| runTestSubject -f -i 0.1 -P "${workDir}/pidFile" >/dev/null 2>"${workDir}/stderr" \
 || reportFailure 'unexpected non-zero exit status'
 tr '\r' '\n' < "${workDir}/stderr" > "${workDir}/testOutput"
 # There should be more than 3 lines of output.

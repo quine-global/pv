@@ -1,3 +1,15 @@
+### UNRELEASED
+
+ * *fix:* substitute control characters with "?" when displaying filenames
+   found by **--watchfd** and names given to **--name**, preventing terminal
+   corruption ([#209](https://codeberg.org/ivarch/pv/issues/209))
+ * *cleanup:* restructure the test suite - improve code coverage, reduce
+   false alarms, increase the scope of memory safety checks, show progress
+   through sub-tests when on a terminal, add an "exhaustive tests" switch to
+   test large numbers of command-line option combinations, and make tests
+   easier to write ([#208](https://codeberg.org/ivarch/pv/issues/208))
+ * *cleanup:* switch on Automake silent build rules
+
 ### 1.12.7 - 1 November 2026
 
  * *fix:* support **--pidfile** with **--monitor** ([#205](https://codeberg.org/ivarch/pv/issues/205))

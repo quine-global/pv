@@ -187,7 +187,7 @@ grep -Fq ' -d: not available' "${workDir}/stderr" \
 && skipTest "the \`--watchfd' / \`-d' option is not supported on this host"
 # Process the output as in previous sub-tests.
 tr '\r' '\n' < "${workDir}/stderr" | sed 's/.\[A/-!/g' | tr '!' '\n' | grep . > "${workDir}/testOutput"
-# If the output doesn't contain "aa?bb?cc", the newlines in the filename
+# If the output doesn't contain "a.01?bb?cc", the newlines in the filename
 # weren't substituted.
 grep -Fq 'a.01?bb?cc' "${workDir}/testOutput" \
 || reportFailure 'character substitution in filename was not as expected'

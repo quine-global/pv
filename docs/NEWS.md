@@ -1,6 +1,6 @@
 ### UNRELEASED
 
- * *fix:* substitute control characters with "?" when displaying filenames
+ * *security:* replace control characters with "?" when displaying filenames
    found by **--watchfd** and names given to **--name**, preventing terminal
    corruption ([#209](https://codeberg.org/ivarch/pv/issues/209))
  * *cleanup:* restructure the test suite - improve code coverage, reduce

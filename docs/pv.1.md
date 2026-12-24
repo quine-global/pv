@@ -888,6 +888,10 @@ that file may look like it has stopped growing if inspected with
 reports progress. This is because of the way sparse output is achieved,
 and the file will be the correct size when the transfer ends.
 
+Names passed to "**\--name**", and filenames displayed by
+"**\--watchfd**", will show question marks "?" in place of any control
+characters such as newlines.
+
 # REPORTING BUGS
 
 Please report bugs or feature requests via the issue tracker linked from

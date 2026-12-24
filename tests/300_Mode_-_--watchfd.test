@@ -167,4 +167,29 @@ grep -Fq 'tFile1:' < "${workDir}/testOutput" \
 grep -Fq 'tFile2:' < "${workDir}/testOutput" \
 || reportFailure 'filename not reported for fd 9'
 
+# Check that non-printing characters in filenames are substituted.
+startSubTest
+# Run a background process which waits for pv to start and then performs a
+# few reads from a file, opening a second file descriptor after a short
+# time.
+true > "${workDir}/pidFile"
+testFilename="${workDir}/$(printf 'a.01\nbb\ncc')"
+(
+waitForPidFile
+sleep 2
+) >>"${testFilename}" &
+pid=$!
+sleep 0.1
+runTestSubject -P "${workDir}/pidFile" -d "${pid}" -f -i 0.5 >/dev/null 2>"${workDir}/stderr" \
+|| reportFailure 'unexpected non-zero exit status'
+# Skip the test if "-d" did not work.
+grep -Fq ' -d: not available' "${workDir}/stderr" \
+&& skipTest "the \`--watchfd' / \`-d' option is not supported on this host"
+# Process the output as in previous sub-tests.
+tr '\r' '\n' < "${workDir}/stderr" | sed 's/.\[A/-!/g' | tr '!' '\n' | grep . > "${workDir}/testOutput"
+# If the output doesn't contain "aa?bb?cc", the newlines in the filename
+# weren't substituted.
+grep -Fq 'a.01?bb?cc' "${workDir}/testOutput" \
+|| reportFailure 'character substitution in filename was not as expected'
+
 exit ${exitStatus}

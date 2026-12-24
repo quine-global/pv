@@ -935,6 +935,10 @@ a file, that file may look like it has stopped growing if inspected with
 reports progress.
 This is because of the way sparse output is achieved, and the file will be
 the correct size when the transfer ends.
+.PP
+Names passed to \*(lq\fB\-\-name\fR\*(rq, and filenames displayed by
+\*(lq\fB\-\-watchfd\fR\*(rq, will show question marks \*(lq?\*(rq in place
+of any control characters such as newlines.
 .\"
 .SH REPORTING BUGS
 Please report bugs or feature requests via the issue tracker linked from the

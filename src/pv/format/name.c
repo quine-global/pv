@@ -21,6 +21,7 @@ pvdisplay_bytecount_t pv_formatter_name(pvformatter_args_t args)
 	char string_format[32];		 /* flawfinder: ignore - always bounded */
 	char content[512];		 /* flawfinder: ignore - always bounded */
 	pvdisplay_bytecount_t field_width;
+	size_t char_index;
 
 	if (0 == args->buffer_size)
 		return 0;
@@ -37,6 +38,15 @@ pvdisplay_bytecount_t pv_formatter_name(pvformatter_args_t args)
 	content[0] = '\0';
 	if (NULL != args->control->name) {
 		(void) pv_snprintf(content, sizeof(content), string_format, args->control->name);
+	}
+
+	/*
+	 * Replace any control (non-printing) characters, such as newlines
+	 * or escapes, with '?' (issue #209).
+	 */
+	for (char_index = 0; char_index < sizeof(content) && '\0' != content[char_index]; char_index++) {
+		if (content[char_index] < ' ' && content[char_index] > '\0')
+			content[char_index] = '?';
 	}
 
 	return pv_formatter_segmentcontent(content, args);
